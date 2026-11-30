@@ -41,7 +41,7 @@
     "@axe-core/playwright": "^4.13.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.64.0",
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.4",
     "@vitest/coverage-v8": "^5.0.4",
     "angular-eslint": "^22.6.0",
     "chrome-launcher": "^1.2.2",
