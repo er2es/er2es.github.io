@@ -1,5 +1,5 @@
 import { DOCUMENT, PlatformLocation, isPlatformBrowser } from '@angular/common';
-import { ApplicationRef, Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
+import { ApplicationRef, DestroyRef, Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { getContent } from '../content';
 import type { Locale } from '../content/model';
 import { pagePath } from './nav';
@@ -22,10 +22,14 @@ export class LangSwitch {
 
   constructor() {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
-    this.doc.defaultView?.addEventListener('popstate', () => {
+    const win = this.doc.defaultView;
+    const onPop = (): void => {
       const to = localeOf(this.doc.location.pathname);
       if (to !== this.current()) this.show(to);
-    });
+    };
+    win?.addEventListener('popstate', onPop);
+    // (it lives as long as the page does; in a test a new one is made for each test, and the old ones must stop answering)
+    inject(DestroyRef).onDestroy(() => win?.removeEventListener('popstate', onPop));
   }
 
   /**
