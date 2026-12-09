@@ -61,11 +61,24 @@ jobs:
       - name: End-to-end and accessibility tests
         run: npm run e2e
 
-  # The site goes out only after every check above has passed, and only from main: this job needs `verify`, and a
-  # pull request never runs it. GitHub Pages is set to deploy from Actions, so nothing else can publish docs/.
-  deploy:
+  # The site goes out only after every check above has passed, and only from main: these jobs need `verify`, and a
+  # pull request never runs them. GitHub Pages is set to deploy from Actions, so nothing else can publish docs/.
+  # The artifact is uploaded in a job of its own: GitHub's artifact listing can lag behind an upload by a moment, and a deploy
+  # that asks for it in the same breath found "0 artifacts" (and a re-run then found two). The next job starts later, and finds one.
+  pages:
     needs: verify
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+
+  deploy:
+    needs: pages
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -78,12 +91,5 @@ jobs:
       group: pages
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: docs
-
       - id: deployment
         uses: actions/deploy-pages@v5
-
