@@ -68,6 +68,14 @@ describe('LangSwitch', () => {
     expect(lang.current()).toBe('en');
   });
 
+  it('stops listening to back and forward of the browser when it is destroyed', () => {
+    const lang = setup();
+    TestBed.resetTestingModule();
+    history.replaceState(null, '', '/hu/');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    expect(lang.current()).toBe('en'); // a destroyed one does not answer (and does not touch the application that is gone)
+  });
+
   it('still switches when session storage is blocked', () => {
     const lang = setup();
     const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
