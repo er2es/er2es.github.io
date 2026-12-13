@@ -1,3 +1,4 @@
+import type { StageId } from '../graph/pipeline';
 import type { Locale } from './model';
 
 /** Interface strings added with the interaction layer (kept apart from the CV copy in en.ts / hu.ts). */
@@ -24,6 +25,9 @@ export interface ExtraText {
   contentLicence: string;
   /** Appended (visually hidden) to links that open in a new tab. */
   newTab: string;
+  /** The link to a project's own page on this site, and its note that the page is in English. */
+  projectPage: string;
+  inEnglish: string;
   toTop: string;
   noData: string;
   allArticles: string;
@@ -42,6 +46,20 @@ export interface ExtraText {
   prevRole: string;
   nextRole: string;
   closeRole: string;
+  /** The switch between the roles as a git log and as a pipeline: its name, the stages, what a job's result is called, the name of the log under a chosen job. */
+  rolesView: string;
+  stages: Record<StageId, string>;
+  passed: string;
+  running: string;
+  jobLog: string;
+  /** The last line of a job's log, and the summary above the stages ({stages}, {jobs}). */
+  jobDone: string;
+  jobRunning: string;
+  pipeSummary: string;
+  /** The job that waits after the last stage: its stage's name, its title and how it is started (a hand starts it). */
+  nextStage: string;
+  nextTitle: string;
+  nextHow: string;
   /** The round X of an open project tile (and its tip): the tile is put away; Escape does the same. */
   closeTile: string;
 }
@@ -71,6 +89,8 @@ export const EXTRA: Record<Locale, ExtraText> = {
     source: 'Source',
     contentLicence: 'Content: all rights reserved',
     newTab: '(opens in a new tab)',
+    projectPage: 'Project page',
+    inEnglish: '(in English)',
     toTop: 'Back to top',
     noData: 'no contributions',
     allArticles: 'All',
@@ -86,13 +106,24 @@ export const EXTRA: Record<Locale, ExtraText> = {
     prevRole: 'Previous role',
     nextRole: 'Next role',
     closeRole: 'Close the role',
+    rolesView: 'View of the roles',
+    stages: { support: 'IT support', qa: 'QA', dev: 'Development', lead: 'Lead' },
+    passed: 'passed',
+    running: 'running',
+    jobLog: 'Job log',
+    jobDone: 'Job succeeded',
+    jobRunning: 'Job still running',
+    pipeSummary: '{stages} stages · {jobs} jobs',
+    nextStage: 'waiting',
+    nextTitle: 'Next: your team',
+    nextHow: 'manual trigger',
     closeTile: 'Close (Esc)',
   },
   hu: {
-    copy: 'másolás',
+    copy: 'másolása',
     copied: 'Az e-mail-cím a vágólapra került',
     copiedShort: 'Másolva',
-    copyFailed: 'Nem sikerült a másolás. A cím lent olvasható.',
+    copyFailed: 'Nem sikerült kimásolni. A címet lent találod.',
     prizes: [
       { title: 'Egy nigériai herceg írt neked', text: 'Rád hagyna 4,5 millió dollárt, csak a banki adataid kellenek.', small: 'Nincs elgépelés a levélben. Ez már gyanús.' },
       { title: '3412 vírus van a gépeden!', text: 'Hívd azonnal a képernyőn látható számot!', small: 'Nincs ott szám. Soha nem is volt.' },
@@ -105,28 +136,41 @@ export const EXTRA: Record<Locale, ExtraText> = {
       { title: 'Chrome-memóriaszivárgás', text: 'Megnyitottad az ötödik fület.', small: 'A RAM-od épp a végrendeletét írja.' },
       { title: 'Sikeres SQL injection!', text: 'SELECT * FROM fizetesek WHERE ember = "én";', small: 'Hozzáférés megtagadva. Próbáld meg a vezérigazgató gépéről.' },
     ],
-    claim: 'Az igazi nyeremény átvétele 😁',
+    claim: 'Kérem az igazi nyereményt 😁',
     fullTime: 'Teljes munkaidő',
     partTime: 'Részmunkaidő',
-    touch: 'Érints meg egy évet, vagy húzd végig az ujjad a sávon.',
+    touch: 'A részletekért érints meg egy évet, vagy húzd végig rajtuk az ujjad.',
     source: 'Forráskód',
     contentLicence: 'Tartalom: minden jog fenntartva',
     newTab: '(új lapon nyílik)',
+    projectPage: 'Projektoldal',
+    inEnglish: '(angol nyelvű)',
     toTop: 'Vissza a tetejére',
     noData: 'nincs tevékenység',
     allArticles: 'Mind',
-    moreArticles: '{n} további cikk',
+    moreArticles: 'Még {n} cikk',
     filterLabel: 'Cikkek szűrése téma szerint',
-    loadingArticles: 'A cikkek betöltése…',
-    articlesFailed: 'A dev.to most nem érhető el, ezért a legutóbbi ismert lista látszik.',
+    loadingArticles: 'Cikkek betöltése…',
+    articlesFailed: 'A dev.to most nem érhető el, ezért a legutóbb letöltött listát mutatom.',
     articlesOnDevto: 'Megnézem a dev.to-n',
-    retry: 'Újra',
+    retry: 'Újrapróbálom',
     more: 'Teljes leírás',
     less: 'Rövid leírás',
     close: 'Bezárás',
     prevRole: 'Előző munkakör',
     nextRole: 'Következő munkakör',
-    closeRole: 'Munkakör bezárása',
+    closeRole: 'Kártya bezárása',
+    rolesView: 'Munkakörök megjelenítése',
+    stages: { support: 'IT-support', qa: 'QA', dev: 'Fejlesztés', lead: 'Lead' },
+    passed: 'lefutott',
+    running: 'fut',
+    jobLog: 'Job log',
+    jobDone: 'Sikeresen lefutott',
+    jobRunning: 'Még fut…',
+    pipeSummary: '{stages} stage · {jobs} job',
+    nextStage: 'rád vár',
+    nextTitle: 'Következő: a csapatod',
+    nextHow: 'manuális indítás',
     closeTile: 'Bezárás (Esc)',
   },
 };

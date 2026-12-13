@@ -1,6 +1,6 @@
 import { getContent } from '../content';
 import { FACTS } from '../content/model';
-import { buildDocs, highlight, norm, search, buildCvContext } from './search';
+import { buildDocs, distance, fuzzyStarts, highlight, norm, search, buildCvContext } from './search';
 
 const docs = buildDocs(getContent('en'));
 const huDocs = buildDocs(getContent('hu'));
@@ -77,5 +77,38 @@ describe('search ranking', () => {
 describe('highlight with nothing to look for', () => {
   it('returns the label as one plain run', () => {
     expect(highlight('Symfony', '   ')).toEqual([{ text: 'Symfony', hit: false }]);
+  });
+});
+
+describe('typos', () => {
+  it('counts a swap of two neighbours as one slip', () => {
+    expect(distance('symfony', 'symfony')).toBe(0);
+    expect(distance('symfony', 'symfny')).toBe(1);
+    expect(distance('postgres', 'postrges')).toBe(1);
+    expect(distance('', 'ab')).toBe(2);
+  });
+
+  it('allows one slip from five letters, two from eight, and none below', () => {
+    expect(fuzzyStarts('symfony', 'symfny')).toBe(true);
+    expect(fuzzyStarts('symfony', 'symfnoy')).toBe(true);
+    expect(fuzzyStarts('selenium', 'selnium')).toBe(true);
+    expect(fuzzyStarts('postgresql', 'postgrsql')).toBe(true);
+    expect(fuzzyStarts('php', 'phq')).toBe(false);
+    expect(fuzzyStarts('angol', 'ngol')).toBe(false); // too short to guess
+    expect(fuzzyStarts('symfony', 'sxmfxny')).toBe(false);
+    expect(fuzzyStarts('ab', 'abcde')).toBe(false); // the word is shorter than the query
+  });
+
+  it('finds the entry through a typo, but only when nothing matches as typed', () => {
+    expect(search(docs, 'symfny').map((d) => d.id)).toContain('item:chamber');
+    expect(search(docs, 'selnium').map((d) => d.id)).toEqual(expect.arrayContaining(['item:pricing-co']));
+    expect(search(docs, 'symfony postgrsql').some((d) => d.id === 'item:chamber')).toBe(true);
+    expect(search(docs, 'databses').map((d) => d.id)).toContain('skills:database'); // a typo in a title
+    expect(search(docs, 'qqqqzzzz')).toEqual([]);
+    expect(search(huDocs, 'mozi')[0]!.id).toBe('profile:hobbies'); // an exact hit is not pushed down by near ones
+  });
+
+  it('marks the whole word that the typo points at', () => {
+    expect(highlight('Symfony · PHP', 'symfny').filter((s) => s.hit).map((s) => s.text)).toEqual(['Symfony']);
   });
 });

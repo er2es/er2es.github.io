@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { EXTRA } from '../content/extra';
-import { CVP_URL, type SiteContent } from '../content/model';
+import type { SiteContent } from '../content/model';
 import { BUILD } from '../egg/build-info';
 import { Graveyard } from './graveyard';
 
@@ -16,7 +16,6 @@ const REPO = 'https://github.com/er2es/er2es.github.io';
         <a [attr.href]="release" target="_blank" rel="noopener noreferrer">v{{ version }}<span class="sr-only"> {{ x().newTab }}</span></a>
         <a [attr.href]="licence" target="_blank" rel="noopener noreferrer">{{ x().source }}: MIT<span class="sr-only"> {{ x().newTab }}</span></a>
         <a [attr.href]="contentLicence" target="_blank" rel="noopener noreferrer">{{ x().contentLicence }}<span class="sr-only"> {{ x().newTab }}</span></a>
-        <a class="cvp" [attr.href]="cvp" target="_blank" rel="noopener noreferrer"><i aria-hidden="true"></i>Anthropic CVP: Defense Access<span class="sr-only"> {{ x().newTab }}</span></a>
         <a class="up" href="#" (click)="toTop($event)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" /></svg><span class="sr-only">{{ x().toTop }}</span></a>
       </div>
       <div class="yard" aria-hidden="true"><div class="wrap lot">
@@ -71,17 +70,6 @@ const REPO = 'https://github.com/er2es/er2es.github.io';
     .wrap { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; align-items: center; }
     a { display: inline-flex; align-items: center; min-height: 32px; margin-inline: -0.5rem; padding-inline: 0.5rem; color: inherit; text-underline-offset: 0.2em; }
     @media (hover: hover) { a:hover { color: var(--fg); } }
-    /* the last item, at the far end of the line: a round button like the contact icons above, not one more underlined line of text */
-    /* the verification badge: one more link of the line, with a small dot in front (the page's accent): no box, no logo, no colour of the other party */
-    .cvp { gap: 0.5rem; }
-    /* at the right of the line, beside the button that takes it to the top, only where the whole line fits (a narrower screen wraps it onto a line of its own, and there it stands at the left) */
-    @media (min-width: 1000px) { .cvp { margin-inline-start: auto; margin-inline-end: 0.75rem; } .cvp + .up { margin-inline-start: 0; } }
-    .cvp i { position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-    /* while the link is pointed at (or focused) the dot gives off a ring now and then, like a live status light */
-    @media (prefers-reduced-motion: no-preference) {
-      .cvp:is(:hover, :focus-visible) i::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--accent); animation: dot-pulse 1.8s var(--ease-out) infinite; }
-    }
-    @keyframes dot-pulse { from { scale: 1; opacity: 0.55; } to { scale: 3; opacity: 0; } }
     /* the way back to the top: the same shape and size as the monogram at the other corner of the page (36px, the same rounded square), so the two mirror each other */
     .up { position: relative; justify-content: center; width: 36px; height: 36px; min-height: 36px; margin: 0 0 0 auto; padding: 0; border: 1px solid var(--ring); border-radius: var(--r-pop); text-decoration: none; transition: background-color var(--dur-fade) var(--ease-out), border-color var(--dur-fade) var(--ease-out); }
     @media (hover: hover) { .up:hover { background: var(--tint-hover); border-color: var(--ring-accent); } }
@@ -120,6 +108,5 @@ export class Footer {
   protected readonly version = BUILD.version || '1';
   protected readonly release = `${REPO}/releases/tag/v${BUILD.version}`;
   protected readonly licence = `${REPO}/blob/main/LICENSE`;
-  protected readonly cvp = CVP_URL;
   protected readonly contentLicence = `${REPO}/blob/main/LICENSE-CONTENT.md`;
 }
