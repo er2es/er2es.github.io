@@ -1763,9 +1763,12 @@ test.describe('the Slimfony page', () => {
     await expect(num).toHaveText('44.3'); // authenticated, token remembered
     const every = page.getByLabel('Verify the JWT signature on every request');
     await expect(every).toBeDisabled();
-    await page.getByRole('button', { name: 'JWT EdDSA' }).focus();
-    await page.keyboard.press('Enter');
-    await expect(num).toHaveText('46.9');
+    // the page is a lazy chunk that hydrates a moment after the first paint: the first key press is retried until it takes
+    await expect(async () => {
+      await page.getByRole('button', { name: 'JWT EdDSA' }).focus();
+      await page.keyboard.press('Enter');
+      await expect(num).toHaveText('46.9', { timeout: 800 });
+    }).toPass();
     await every.focus();
     await page.keyboard.press('Space');
     await expect(num).toHaveText('136.8');

@@ -89,7 +89,7 @@ const PAIRS: Record<Lang, { label: string; pairs: Pair[] }> = {
     .fz-v-review { border-color: var(--red); color: var(--red-t); }
     .fz-v-nomatch { border-style: dashed; color: var(--ink-2); border-color: var(--ink-2); }
     .fz-v-match { background: var(--mark); color: var(--on-mark); border-color: var(--ink); }
-    @media (max-width: 40rem) { .fz-lk .fz-tbl th, .fz-lk .fz-tbl td { font-size: .875rem; padding-right: .5rem; } .fz-lv { font-size: .625rem; letter-spacing: .04em; white-space: normal; } }
+    @media (max-width: 40rem) { .fz-lk .fz-tbl { table-layout: fixed; } .fz-lk .fz-tbl th, .fz-lk .fz-tbl td { font-size: .8125rem; padding-right: .4rem; overflow-wrap: anywhere; } .fz-lv { font-size: .625rem; letter-spacing: .04em; white-space: normal; } }
   `],
 })
 export class FuzzLinkage {

@@ -157,7 +157,7 @@ bin/console fuzzphony:search products 'wireles mouse' -w "price&lt;=20000"</code
   styles: [`
     @font-face { font-family: 'Newsreader'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('/fonts/newsreader-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
     @font-face { font-family: 'Newsreader'; font-style: italic; font-weight: 200 800; font-display: swap; src: url('/fonts/newsreader-latin-italic.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-    app-fuzzphony { display: block; min-height: 100vh; background: var(--paper); color: var(--ink); font: 400 1.125rem/1.6 'Newsreader', 'Source Sans 3', Georgia, serif; font-optical-sizing: auto; }
+    app-fuzzphony { display: block; overflow-x: clip; min-height: 100vh; background: var(--paper); color: var(--ink); font: 400 1.125rem/1.6 'Newsreader', 'Source Sans 3', Georgia, serif; font-optical-sizing: auto; }
     app-fuzzphony a { color: inherit; text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: .2em; }
     app-fuzzphony a:hover { background: var(--mark); color: var(--on-mark); }
     app-fuzzphony :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
