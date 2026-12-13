@@ -19,6 +19,7 @@
   <script>try{window.__ck=document.cookie}catch(e){window.__ck=''}</script>
   <script>try{var l=navigator.languages&&navigator.languages[0];if(location.pathname==='/'&&l&&/^hu(-|$)/i.test(l)&&!sessionStorage.getItem('cv:lang'))location.replace('/hu/'+location.search+location.hash)}catch(e){}</script>
   <script>try{var t=localStorage.getItem('cv:theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script>try{if(localStorage.getItem('cv:roles')==='pipe'&&location.hash.indexOf('#job-')!==0)document.documentElement.dataset.roles='pipe'}catch(e){}</script>
 </head>
 <body>
   <app-root></app-root>

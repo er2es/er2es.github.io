@@ -13,7 +13,10 @@ export const anchorHref = (l: Locale, id: string): string => `${pagePath(l)}#${i
  * focus there and briefly highlights it.
  */
 export function scrollToSection(id: string): void {
-  const el = document.getElementById(id);
+  // a role, while the roles are shown as a pipeline: the job of the pipeline is the target (the log of the git log is not shown)
+  const pipe = id.startsWith('job-') && document.documentElement.dataset['roles'] === 'pipe';
+  if (pipe) document.dispatchEvent(new CustomEvent('cv:pipe-pick', { detail: id.slice(4) }));
+  const el = document.getElementById(pipe ? `pipe-${id}` : id);
   if (!el) return;
   const details = el.querySelector('details');
   if (details) details.open = true;

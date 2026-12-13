@@ -4,7 +4,7 @@ import lighthouse from 'lighthouse';
 import desktop from 'lighthouse/core/config/desktop-config.js';
 
 const BASE = process.env.BASE_URL ?? 'http://localhost:4300';
-const PAGES = ['/', '/hu/'];
+const PAGES = ['/', '/hu/', '/fuzzphony/', '/slimfony/'];
 // Performance is a noisy lab metric: >= 95. The others signal real defects: exactly 100.
 const MIN = { performance: 95, accessibility: 100, 'best-practices': 100, seo: 100 };
 const CATS = Object.keys(MIN);

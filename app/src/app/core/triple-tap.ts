@@ -1,6 +1,6 @@
 /**
- * Three quick taps on the same kind of thing (a selector), the touch screen's way to the Shift x3 scene: there is no Shift on a phone,
- * and the address button that copies is the one control that is both at the top of the page and at its foot.
+ * Three quick taps on the same kind of thing (a selector), the touch screen's way to the Shift x3 scene: there is no Shift on a phone.
+ * It is a plain heading (the name), not a control that people tap again and again, like the address button.
  * Any tap elsewhere starts the count again. Returns what removes the listener.
  */
 export function onTripleTap(selector: string, onTriple: () => void, windowMs = 900, target: Document = document): () => void {

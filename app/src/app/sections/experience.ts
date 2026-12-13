@@ -1,10 +1,12 @@
-import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input, signal } from '@angular/core';
 import { EXTRA } from '../content/extra';
 import { FACTS, FACT_BY_ID, FILES, period, tagLabel, type ItemId, type SiteContent } from '../content/model';
 import { centreDelta } from '../core/centre';
+import { store } from '../core/storage';
 import { railGeometry } from '../graph/geometry';
 import { layoutGraph } from '../graph/layout';
 import { BASE, CareerArc } from './career-arc';
+import { Pipeline } from './pipeline';
 import { SkillLens } from './uses';
 
 const INPUTS = FACTS.filter((f) => f.inGraph).map((f) => ({ id: f.id, main: f.main, start: f.start!, end: f.end! }));
@@ -17,14 +19,20 @@ const ROWS = LAYOUT.rows.map((row, i) => ({
 
 @Component({
   selector: 'app-experience',
-  imports: [CareerArc],
+  imports: [CareerArc, Pipeline],
   template: `
     <section id="experience" class="block alt" tabindex="-1" aria-labelledby="experience-h">
       <div class="wrap">
         <p class="eyebrow mono">{{ file }}</p>
         <h2 id="experience-h">{{ c().ui.sections.experience }}</h2>
         <app-career-arc [c]="c()" />
-        <p class="eyebrow mono roles" aria-hidden="true">roles/</p>
+        <div class="rhead">
+          <p class="eyebrow mono roles" aria-hidden="true">{{ view() === 'pipe' ? 'pipeline/' : 'roles/' }}</p>
+          <div class="views" role="group" [attr.aria-label]="x().rolesView">
+            <button type="button" class="vbtn mono" [attr.aria-pressed]="view() === 'log'" (click)="setView('log')">git log</button>
+            <button type="button" class="vbtn mono" [attr.aria-pressed]="view() === 'pipe'" (click)="setView('pipe')">pipeline</button>
+          </div>
+        </div>
         <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- one delegated keydown handler for the summaries inside (roving arrow keys); the list itself is not an interactive element -->
         <ol class="log" (keydown)="onKey($event)" (click)="byHand($event)">
           <li class="spine" aria-hidden="true"></li>
@@ -73,11 +81,23 @@ const ROWS = LAYOUT.rows.map((row, i) => ({
             </li>
           }
         </ol>
+        <app-pipeline class="pipeview" [c]="c()" />
       </div>
     </section>
   `,
   styles: [`
-    .roles { margin-top: 2rem; }
+    .rhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-top: 2rem; }
+    .roles { margin: 0; }
+    /* the switch between the two views of the roles: the chosen one is marked (colour is not the only mark: it is filled) */
+    .views { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: var(--r-ctl); corner-shape: squircle; }
+    .vbtn { min-height: 32px; padding: 0 0.75rem; border: 0; border-radius: calc(var(--r-ctl) - 3px); corner-shape: squircle; background: none; color: var(--fg-2); font: 500 var(--t-footnote) / 1 var(--mono); cursor: pointer; transition: background-color var(--dur-fade) var(--ease-out), color var(--dur-fade) var(--ease-out); }
+    @media (hover: hover) { .vbtn:hover { color: var(--fg); } }
+    .vbtn[aria-pressed='true'] { background: var(--tint-current); color: var(--fg); }
+    .vbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    /* one view at a time: the choice sits on <html> (a jump to a role switches it back at once, before the page scrolls) */
+    .pipeview { display: none; }
+    :host-context(html[data-roles='pipe']) .pipeview { display: block; }
+    :host-context(html[data-roles='pipe']) .log { display: none; }
     .log { position: relative; margin-top: 0.5rem; }
     .row { display: flex; gap: 0.75rem; scroll-margin-top: calc(var(--bar-h) + 1.25rem); outline: none; border-radius: var(--r-ctl); }
     .railcol { position: relative; flex: none; }
@@ -223,10 +243,22 @@ export class Experience {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  /** The roles as the git log or as a pipeline; the page opens on the log, and the reader's choice is kept. */
+  protected readonly view = signal<'log' | 'pipe'>('log');
+  protected setView(v: 'log' | 'pipe', keep = true): void {
+    this.view.set(v);
+    if (v === 'pipe') document.documentElement.dataset['roles'] = 'pipe';
+    else delete document.documentElement.dataset['roles'];
+    if (keep) store.set('roles', v);
+  }
+
   constructor() {
     const host = this.host;
     const destroy = inject(DestroyRef);
     afterNextRender(() => {
+      // (the page has the choice from first paint, by a line in index.html; a link to a role opens on the log)
+      if (store.get('roles') === 'pipe' && !location.hash.startsWith('#job-')) this.setView('pipe', false);
+      destroy.onDestroy(() => delete document.documentElement.dataset['roles']);
       // the line of the career ends at the last node, whatever the height of the last entry
       const log = host.nativeElement.querySelector<HTMLElement>('.log');
       const last = log?.lastElementChild as HTMLElement | null;

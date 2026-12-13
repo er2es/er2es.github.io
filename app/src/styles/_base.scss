@@ -148,3 +148,14 @@ html.tips-off [data-tip]::after { display: none !important; }
 @keyframes info-life { to { scale: 0 1; } }
 @media (prefers-reduced-motion: no-preference) { .info::after { animation: info-life var(--life, 2s) linear forwards; } }
 @media (prefers-reduced-motion: reduce) { .info::after { display: none; } }
+
+/* Windows High Contrast: colours and shadows are replaced by the system's, so a control that is only a fill or a glass edge needs a real border, and the current one a mark */
+@media (forced-colors: active) {
+  .glass, .btn, .chip, .card { border: 1px solid CanvasText; }
+  .btn { forced-color-adjust: none; background: ButtonFace; color: ButtonText; border-color: ButtonText; }
+  .glass::before, .glass::after { display: none; }
+  [aria-current], [aria-checked='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .status .dot, .cvp svg { forced-color-adjust: none; color: Highlight; background-color: Highlight; }
+  .cvp svg { background-color: transparent; }
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+}

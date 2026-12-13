@@ -24,6 +24,7 @@
   --lane-1: rgb(77 163 255);
   --lane-2: rgb(255 179 64);
   --lane-3: rgb(191 90 242);
+  --bad: rgb(255 163 157); // a failed job's mark (at least 7:1 on the page and on cards)
 }
 
 :root {
@@ -55,6 +56,7 @@
   --lane-1: rgb(10 100 200);
   --lane-2: rgb(180 95 6);
   --lane-3: rgb(138 63 214);
+  --bad: rgb(168 0 29);
 
   // Source Sans 3 (self-hosted, variable), with an Arial stand-in sized to it so the swap does not move the layout.
   --font: 'Source Sans 3', 'Source Sans Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Roboto, Arial, sans-serif;
@@ -116,4 +118,45 @@
 }
 :root[data-theme='light'] {
   color-scheme: light;
+}
+
+// The Fuzzphony page: a printer's galley proof. Paper, ink, and the proofreader's red; at night the same proof on dark paper.
+@mixin fz-dark {
+  --paper: #161512;
+  --ink: #ece6d8;
+  --ink-2: #b9b2a2;
+  --red: #ff8a7a;
+  --red-t: #ff8a7a;
+  --rule: rgb(236 230 216 / 0.22);
+  --wash: rgb(236 230 216 / 0.06);
+}
+app-fuzzphony {
+  --paper: #f4f0e6;
+  --ink: #1a1a1a;
+  --ink-2: #4a453d;
+  --red: #b0241b;
+  --red-t: #8f1d16;
+  --mark: #ffe45c;
+  --on-mark: #1a1a1a;
+  --rule: rgb(26 26 26 / 0.22);
+  --wash: rgb(26 26 26 / 0.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) app-fuzzphony {
+    @include fz-dark;
+  }
+}
+:root[data-theme='dark'] app-fuzzphony {
+  @include fz-dark;
+}
+
+// The Slimfony page: a measuring-instrument datasheet. Cool white sheet, black hairlines, one signal orange. Always light.
+app-slimfony {
+  --bd: #f5f5f1;
+  --panel: #e7e7e0;
+  --ink: #0c0c0c;
+  --ink-2: #4a4a44;
+  --signal: #ff4a00;
+  --signal-t: #8a2200;
+  --rule: rgb(12 12 12 / 0.22);
 }
