@@ -109,8 +109,8 @@ export class Home {
       destroy.onDestroy(stop);
       destroy.onDestroy(initLit());
       destroy.onDestroy(onTripleShift(() => this.egg()));
-      // a touch screen has no Shift: three quick taps on the address button, which copies, do the same
-      if (matchMedia('(pointer: coarse)').matches) destroy.onDestroy(onTripleTap('.addr', () => this.egg()));
+      // a touch screen has no Shift: three quick taps on the name do the same (not on the address button: it is tapped again and again for its "copied" answer)
+      if (matchMedia('(pointer: coarse)').matches) destroy.onDestroy(onTripleTap('#hero-title', () => this.egg()));
       // the first Shift already warms the photo, so it is there by the third
       const warm = (e: KeyboardEvent): void => {
         if (e.key !== 'Shift') return;

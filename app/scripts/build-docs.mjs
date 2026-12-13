@@ -38,7 +38,7 @@ writeFileSync(join(out, '.nojekyll'), '');
 
 // The prerendered HTML is complete without JS: hydration code must not compete with the
 // portrait (LCP) and the critical HTML for bandwidth, so the module bundle is fetched at low priority.
-for (const page of ['index.html', join('hu', 'index.html')]) {
+for (const page of ['index.html', join('hu', 'index.html'), join('fuzzphony', 'index.html'), join('slimfony', 'index.html')]) {
   const file = join(out, page);
   const html = readFileSync(file, 'utf8')
     .replace(/<link rel="modulepreload" (?![^>]*fetchpriority)/g, '<link rel="modulepreload" fetchpriority="low" ')
@@ -54,12 +54,17 @@ if (!site) throw new Error('SITE_URL not found in content/model.ts');
 const today = new Date().toISOString().slice(0, 10);
 const pages = [['en', `${site}/`], ['hu', `${site}/hu/`]];
 const alternates = pages.map(([l, href]) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${href}"/>`).join(String.fromCharCode(10));
+const project = ['fuzzphony', 'slimfony'].map((name) => `  <url>
+    <loc>${site}/${name}/</loc>
+    <lastmod>${today}</lastmod>
+  </url>
+`).join('');
 const entries = pages.map(([, href]) => `  <url>
     <loc>${href}</loc>
     <lastmod>${today}</lastmod>
 ${alternates}
   </url>
-`).join('');
+`).join('') + project;
 writeFileSync(
   join(out, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>

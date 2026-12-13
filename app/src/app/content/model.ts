@@ -33,6 +33,8 @@ export interface Fact {
   start: number | null;
   end: number | null;
   url?: string;
+  /** A page of this site about the project (the repository link stays `url`). */
+  page?: string;
   keywords: readonly string[];
 }
 
@@ -58,9 +60,9 @@ export const FACTS: readonly Fact[] = [
   { id: 'sport-programme', kind: 'project', main: false, inGraph: false, start: 2013, end: 2015,
     keywords: ['Legacy PHP', 'Bootstrap', 'jQuery'] },
   { id: 'fuzzphony', kind: 'project', main: false, inGraph: false, start: null, end: null,
-    url: 'https://github.com/er2es/fuzzphony', keywords: ['PHP', 'Symfony', 'PostgreSQL', 'Mutation testing'] },
+    url: 'https://github.com/er2es/fuzzphony', page: '/fuzzphony/', keywords: ['PHP', 'Symfony', 'PostgreSQL', 'Mutation testing'] },
   { id: 'slimfony', kind: 'project', main: false, inGraph: false, start: null, end: null,
-    url: 'https://github.com/slimfony/core', keywords: ['PHP', 'Symfony', 'FrankenPHP', 'PostgreSQL', 'Prometheus'] },
+    url: 'https://github.com/slimfony/core', page: '/slimfony/', keywords: ['PHP', 'Symfony', 'FrankenPHP', 'PostgreSQL', 'Prometheus'] },
   { id: 'cv-site', kind: 'project', main: false, inGraph: false, start: 2026, end: 2026,
     url: 'https://github.com/er2es/er2es.github.io', keywords: ['Angular', 'TypeScript', 'SCSS', 'Playwright'] },
   { id: 'gov-reporting', kind: 'project', main: false, inGraph: false, start: 2015, end: 2020,

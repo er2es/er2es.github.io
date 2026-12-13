@@ -7,7 +7,9 @@ import { createHash } from 'node:crypto';
  *  - everything else comes from the site itself; no plugins, no forms, no other base URL.
  *  - styles keep 'unsafe-inline': the prerendered HTML carries style attributes for positions and sizes.
  */
-export function withCsp(html) {
+export function withCsp(source) {
+  // the browser reads a script's text with LF line ends, so the hash must be made over LF too (a file saved with CRLF would never match)
+  const html = source.replace(/\r\n/g, '\n');
   const hashes = [];
   for (const [, attrs, body] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
     if (/\bsrc=/.test(attrs) || /\btype="[^"]*json[^"]*"/.test(attrs) || !body.trim()) continue;

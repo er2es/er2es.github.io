@@ -23,8 +23,8 @@ export const hu: SiteContent = {
       close: 'Bezárás',
       ask: 'Kérdés',
       thinking: 'Dolgozom rajta',
-      onDevice: 'A válasz ezen az eszközön készült. A böngészőből nem megy ki semmi.',
-      askFailed: 'Nincs elérhető válasz. Helyette a találatok jelennek meg.',
+      onDevice: 'A válasz a te eszközödön készült, semmi nem hagyja el a böngészőt.',
+      askFailed: 'Erre most nincs válaszom, itt vannak helyette a találatok.',
     },
     egg: {
       title: 'A motorháztető alatt',
@@ -33,7 +33,7 @@ export const hu: SiteContent = {
       coverage: 'Tesztlefedettség, logikai réteg',
       requests: 'Kérések',
       thirdParty: 'Harmadik féltől származó cookie-k',
-      cookies: 'Az oldal által beállított cookie-k',
+      cookies: 'Az oldal saját cookie-jai',
       transferred: 'Oldal mérete, tömörítve',
       scripts: 'JavaScript, tömörítve',
       dom: 'DOM-elemek',
@@ -61,9 +61,9 @@ export const hu: SiteContent = {
   },
   profile: {
     paragraphs: [
-      'Budapesti full-stack PHP-fejlesztő vagyok. Webalkalmazásokat készítek, a szerveroldalon Symfonyval, a böngészőben Angularral és TypeScripttel, de a munka nálam nem áll meg az alkalmazás kódjánál: a PostgreSQL-ben triggereket és tárolt eljárásokat írok, és az adatbázis tervezésében is részt veszek.',
+      'Budapesti full-stack PHP-fejlesztő vagyok. Webalkalmazásokat fejlesztek: a szerveroldalon Symfonyval, a böngészőben Angularral és TypeScripttel. A munkám nem ér véget az alkalmazáskódnál: PostgreSQL-ben triggereket és tárolt eljárásokat is írok, és részt veszek az adatbázis tervezésében.',
       'Több mint három évig egy webes platform fejlesztését koordináltam GitLab CI/CD-re és RHEL-re épülő környezetben: én szerveztem a külső fejlesztőcsapat által átadott verziók belső tesztelését, a platform supportoldalát pedig egyedül építettem fel.',
-      'A fejlesztéshez a minőségbiztosítás felől érkeztem. 2008-ban adat-előkészítéssel és VBA-val indult az informatikai pályám, aztán több évig szoftvertesztelő voltam: Selenium WebDriverrel írtam automatizált teszteket, emellett felhasználói elfogadási (UAT) és felfedező tesztelésben vettem részt. Azóta refaktoráltam legacy PHP-kódot, Laravelben és CodeIgniterben is készítettem alkalmazásokat, néhány évig pedig WordPresszel foglalkoztam: egy több mint 200 webhelyből álló multisite-rendszert gondoztam, és témákat is fejlesztettem hozzá.',
+      'A tesztelés felől érkeztem a fejlesztéshez. 2008-ban adat-előkészítéssel és VBA-val indult az informatikai pályám, aztán több évig szoftvertesztelő voltam: Selenium WebDriverrel írtam automatizált teszteket, emellett felhasználói elfogadási (UAT) és felfedező tesztelésben vettem részt. Azóta refaktoráltam legacy PHP-kódot, Laravelben és CodeIgniterben is készítettem alkalmazásokat, néhány évig pedig WordPresszel foglalkoztam: egy több mint 200 webhelyből álló multisite-rendszert gondoztam, és témákat is fejlesztettem hozzá.',
     ],
     hobbies: { label: 'Szabadidőben', cinema: 'Mozi', woods: 'Erdei kirándulás', dog: 'Kutyák', walk: 'Séta', pho: 'Pho leves', games: 'Videójátékok' },
   },
@@ -96,7 +96,7 @@ export const hu: SiteContent = {
     },
     award: {
       heading: 'Elismerés',
-      text: 'Egy állami egyetem „A tanév embere” díját kaptam (2016/17) a kutatási pályázatok kezelésére és nyomon követésére szolgáló rendszer bevezetéséért.',
+      text: 'Egy állami egyetem „A tanév embere” díját kaptam (2016/17), mert bevezettem a kutatási pályázatok kezelését és nyomon követését végző informatikai rendszert.',
     },
     soft: { label: 'Soft skillek', team: 'Csapatjátékos', comms: 'Kommunikáció', solo: 'Önállóság', detail: 'Alaposság', solve: 'Problémamegoldás', learn: 'Tanulékonyság' },
     research: {
@@ -113,10 +113,10 @@ export const hu: SiteContent = {
       org: 'Országos szakmai kamara',
       points: [
         'Egy több mint hároméves projektben koordináltam egy Symfony-backendre és Angular-frontendre épülő webes platform technikai és fejlesztési feladatait; a külső fejlesztőcsapat által átadott verziók belső tesztelését is én szerveztem.',
-        'Hibákat javítottam és új funkciókat készítettem a Symfony-backendben és az Angular-frontendben, GitLab CI/CD-re és RHEL-re épülő környezetben.',
+        'Hibákat javítottam és új funkciókat fejlesztettem a Symfony-backendben és az Angular-frontendben, GitLab CI/CD-re és RHEL-re épülő környezetben.',
         'X.509-alapú hitelesítéssel is dolgoztam.',
         'PostgreSQL-lekérdezéseket, triggereket és tárolt eljárásokat írtam, bővítettem és optimalizáltam; az adatbázis-tervezésről és az infrastruktúra-igényekről a belső kollégákkal egyeztettem.',
-        'Kialakítottam a CI/CD-folyamatokat egy több konténerből és több szerverből álló környezetben, leállás nélküli (zero downtime) kiadásokkal.',
+        'CI/CD pipeline-okat építettem ki egy többkonténeres, többszerveres környezetben, leállás nélküli (zero downtime) kiadásokkal.',
         'A projektek minőségbiztosítása is hozzám tartozott: SonarQube, e2e és unit tesztek, felhasználói elfogadási teszt (UAT) és CI/CD. Emellett egy legacy Java- és Go-alapú mikroszolgáltatás-környezetet is karbantartottam.',
         'Legutóbb egy Podmanre épülő, többkonténeres webalkalmazáson dolgoztam: koordináltam a fejlesztését és a minőségbiztosítását, és megírtam a hozzá szükséges PostgreSQL-eljárásokat.',
         'A platform supportoldalát egyedül építettem fel, Symfonyban és Angularban.',
@@ -171,17 +171,17 @@ export const hu: SiteContent = {
     },
     fuzzphony: {
       title: 'Fuzzphony',
-      summary: 'Saját, nyílt forráskódú keresőkönyvtáram PHP-hoz és Symfonyhoz, amely csak a PostgreSQL-re támaszkodik. Rangsorolt teljes szöveges keresést nyújt, amely elnézi az elírásokat és figyelmen kívül hagyja az ékezeteket, szűrőkkel és lekérdezőnyelvvel; nincs szükség hozzá Elasticsearchre, Meilisearchre vagy más külső szolgáltatásra. A meglévő táblákhoz nem nyúl: az indexet mellettük, egy külön táblában tárolja. AI-ügynökökkel támogatott (agentic) munkafolyamatban készült, a minőségét pedig mutációs teszteléssel ellenőrzöm.',
+      summary: 'Saját, nyílt forráskódú keresőkönyvtáram PHP-hoz és Symfonyhoz, amely csak a PostgreSQL-re támaszkodik. Rangsorolt teljes szöveges keresést ad, amely elnézi az elírásokat és figyelmen kívül hagyja az ékezeteket, szűrőkkel és lekérdezőnyelvvel; nincs szükség hozzá Elasticsearchre, Meilisearchre vagy más külső szolgáltatásra. A meglévő táblákhoz nem nyúl: az indexet mellettük, egy külön táblában tárolja. AI-ügynökökkel, agentic workflow-ban készült, a minőségét pedig mutációs teszteléssel ellenőrzöm.',
       points: [],
     },
     slimfony: {
       title: 'Slimfony',
-      summary: 'Karcsú váz PHP-s mikroszolgáltatásokhoz, amely FrankenPHP worker módban fut, és néhány Symfony-komponensre épül. A konténer és az útvonalak már buildeléskor lefordulnak, és két kérés között semmi nem marad meg a memóriában. Alapértelmezetten biztonságos: nem szivárog ki hibainformáció, és bekapcsolt hitelesítésnél (JWT) minden tiltott, amíg a hívót nem azonosította. A PostgreSQL-hozzáférés hosszú életű workerben is biztonságos, a Prometheus-metrikák és az állapot-ellenőrzés (health check) pedig be vannak építve.',
+      summary: 'Karcsú váz PHP-s mikroszolgáltatásokhoz, amely FrankenPHP worker módban fut, és néhány Symfony-komponensre épül. A konténer és az útvonalak már buildeléskor lefordulnak, és két kérés között semmi nem marad meg a memóriában. Alapból biztonságos: nem szivárog ki hibainformáció, és bekapcsolt hitelesítésnél (JWT) minden tiltott, amíg a hívó nincs azonosítva. A PostgreSQL-hozzáférés hosszú életű workerben is biztonságos, a Prometheus-metrikák és az állapot-ellenőrzés (health check) pedig be vannak építve.',
       points: [],
     },
     'cv-site': {
       title: 'Ez az önéletrajz-oldal',
-      summary: 'Ez az oldal, amit éppen nézel. Angularban készült, magyarul és angolul is olvasható, nem tölt be külső szolgáltatást, és nem követi a látogatókat. Minden módosításnál automatikusan lefut a típusellenőrzés, a lint, valamint a unit-, az end-to-end és az akadálymentességi tesztek.',
+      summary: 'Ez az oldal, amit éppen nézel. Angularban készült, magyarul és angolul is olvasható, nem tölt be külső szolgáltatást, és nem követi a látogatókat. Minden módosításnál automatikusan lefut a típusellenőrzés és a lint, valamint a unit-, end-to-end és akadálymentességi tesztek.',
       points: [],
     },
     audit: {

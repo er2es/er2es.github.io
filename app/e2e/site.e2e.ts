@@ -403,6 +403,54 @@ test.describe('interaction layer', () => {
     await expect(first.locator('svg')).toHaveCount(1);
   });
 
+  test('palette forgives a typo, but only when nothing matches as typed', async ({ page }) => {
+    await ready(page, '/');
+    await page.keyboard.press('Control+k');
+    await page.getByRole('combobox').waitFor();
+    await page.keyboard.type('symfny');
+    await expect(page.getByRole('dialog').locator('[role=option][data-anchor="job-chamber"]')).toHaveCount(1); // the role that names Symfony
+  });
+
+  test('the roles can be read as a pipeline: stages, the latest job still running, the log of the chosen job; the choice is kept, and a search jump chooses the job', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await ready(page, '/hu/');
+    const log = page.locator('#experience .log');
+    const pipe = page.locator('#experience app-pipeline');
+    await expect(log).toBeVisible();
+    await expect(pipe).toBeHidden();
+    await page.getByRole('button', { name: 'pipeline', exact: true }).click();
+    await expect(pipe).toBeVisible();
+    await expect(log).toBeHidden();
+    await expect(pipe.locator('.stage')).toHaveCount(5); // four stages, and the one that waits for a hand
+    await expect(pipe.locator('.stage:not(.next) .job.running')).toHaveCount(1); // the latest role is still running
+    await expect(pipe.locator('.job.running')).toContainText('fut');
+    await expect(pipe.locator('.job:not(.running)').first()).toContainText('lefutott');
+    await expect(pipe.locator('.job.side')).toHaveCount(2); // the part-time roles run beside the main ones
+    const first = pipe.locator('.job').first();
+    await first.click();
+    await expect(first).toHaveAttribute('aria-current', 'true');
+    await expect(pipe.locator('.joblog h3')).toContainText('IT-asszisztens');
+    await first.focus();
+    await page.keyboard.press('ArrowRight'); // to the next stage
+    await expect(pipe.locator('.stage').nth(1).locator('.job').first()).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(pipe.locator('.stage').nth(1).locator('.job').nth(1)).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(pipe.locator('.job.manual')).toBeFocused(); // the job that waits for a hand leads to Contact
+    await expect(pipe.locator('.job.manual')).toHaveAttribute('href', /#contact$/);
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+    await expect(pipe).toBeVisible(); // kept
+    await page.keyboard.press('Control+k');
+    await page.getByRole('combobox').waitFor();
+    await page.keyboard.type('szoftvertesztelő');
+    await page.getByRole('dialog').getByRole('option').first().click();
+    await expect(pipe).toBeVisible(); // it stays a pipeline, and the job of the role is the chosen one
+    await expect(log).toBeHidden();
+    await expect(pipe.locator('.joblog h3')).toContainText('Szoftvertesztelő');
+    await expect(pipe.locator('.job[aria-current]')).toHaveCount(1);
+  });
+
   test('the header selection follows the current section', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await ready(page, '/');
@@ -915,7 +963,7 @@ test.describe('review fixes', () => {
     await answerDevto(page, devtoList(10));
     await open(page);
     await expect(block(page).locator('.art')).toHaveCount(8);
-    const more = block(page).getByRole('button', { name: /2 további/ });
+    const more = block(page).getByRole('button', { name: /Még 2 cikk/});
     await expect(more).toBeVisible();
     const [bx, bw] = (await more.evaluate((e) => { const r = e.getBoundingClientRect(); return [r.x, r.width]; })) as [number, number];
     const [cx, cw] = (await block(page).locator('ul.cards').evaluate((e) => { const r = e.getBoundingClientRect(); return [r.x, r.width]; })) as [number, number];
@@ -943,7 +991,7 @@ test('research cards on a phone: the three newest and a "more" button for the re
   await block.scrollIntoViewIfNeeded();
   await expect(block.locator('.art .t').first()).toContainText('Article 0'); // the answer of the API is in
   await expect(block.locator('.art:visible')).toHaveCount(3);
-  const more = block.getByRole('button', { name: /7 további/ }); // ten articles, three of them shown
+  const more = block.getByRole('button', { name: /Még 7 cikk/ }); // ten articles, three of them shown
   await expect(more).toBeVisible();
   const pills = await block.locator('.art:visible').first().locator('.pills span').allTextContents();
   expect(pills).toEqual(['QA']); // "testing" and "php": the PHP pill is left out where another topic says what it is about
@@ -962,14 +1010,9 @@ test('the hero and Contact have the verification badge among the round icons (an
   }
 });
 
-test('the footer carries the verification badge, linked to the programme\'s own page and opening in a new tab', async ({ page }) => {
+test('the footer does not carry the verification badge (the hero and Contact do)', async ({ page }) => {
   await ready(page, '/hu/');
-  const badge = page.locator('footer a.cvp');
-  await expect(badge).toHaveAttribute('href', 'https://support.claude.com/en/articles/14604842-cyber-verification-program');
-  await expect(badge).toHaveAttribute('target', '_blank');
-  await expect(badge).toHaveAttribute('rel', /noopener/);
-  await expect(badge).toContainText('Anthropic CVP: Defense Access');
-  await expect(badge).toContainText('(új lapon nyílik)'); // for a screen reader, in the language of the page
+  await expect(page.locator('footer a.cvp')).toHaveCount(0);
 });
 
 test('the footer has a link back to the top, which also takes the #section off the address', async ({ page }) => {
@@ -1119,14 +1162,19 @@ test.describe('HIG and motion polish', () => {
       await expect.poll(() => woods.evaluate((e) => e.querySelector('.tree')!.getAnimations().map((a) => (a as CSSAnimation).animationName).join())).toContain('sway'); // the trees sway
     });
 
-    test('three quick taps on the address button bring up the dog scene, and the round X closes it', async ({ page }) => {
+    test('three quick taps on the name bring up the dog scene (taps on the address button do not), and the round X closes it', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 800 });
       await ready(page, '/hu/');
       const addr = page.locator('.addr').first();
-      await addr.scrollIntoViewIfNeeded();
       await addr.tap();
-      await addr.dispatchEvent('click'); // the next two without the tap's own waiting, so that they are quick whatever the load
       await addr.dispatchEvent('click');
+      await addr.dispatchEvent('click');
+      await addr.dispatchEvent('click');
+      await expect(page.locator('app-pup')).toHaveCount(0);
+      const name = page.locator('#hero-title');
+      await name.tap();
+      await name.dispatchEvent('click'); // the next two without the tap's own waiting, so that they are quick whatever the load
+      await name.dispatchEvent('click');
       await expect(page.locator('app-pup .pup')).toBeVisible();
       await page.getByRole('button', { name: 'Bezárás' }).tap();
       await expect(page.locator('app-pup')).toHaveCount(0, { timeout: 3000 });
@@ -1274,7 +1322,9 @@ test.describe('what crawlers read', () => {
     expect(robots).toMatch(/User-agent: GPTBot[\s\S]*?Disallow: \//);
     expect(robots).toContain('Sitemap: https://er2es.github.io/sitemap.xml');
     const sitemap = await (await request.get('/sitemap.xml')).text();
-    expect(sitemap.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)).toHaveLength(2);
+    expect(sitemap.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)).toHaveLength(4);
+    expect(sitemap).toContain('<loc>https://er2es.github.io/fuzzphony/</loc>');
+    expect(sitemap).toContain('<loc>https://er2es.github.io/slimfony/</loc>');
     expect(sitemap).toContain('<loc>https://er2es.github.io/</loc>');
     expect(sitemap).toContain('<loc>https://er2es.github.io/hu/</loc>');
     expect(sitemap).toContain('hreflang="hu"');
@@ -1534,7 +1584,7 @@ test.describe('the scratch card on the portrait', () => {
     await confetti;
     await expect(prize).toHaveClass(/won/);
     await expect(prize).toHaveAttribute('role', 'status');
-    await expect(prize).toContainText('Az igazi nyeremény átvétele 😁');
+    await expect(prize).toContainText('Kérem az igazi nyereményt 😁');
     await prize.getByRole('button', { name: /szabo\.jozsef\.acc@gmail\.com/ }).click(); // the address is copied, as everywhere else
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('szabo.jozsef.acc@gmail.com');
     await expect(prize.locator('.bubble')).toHaveText('Másolva');
@@ -1684,5 +1734,140 @@ test.describe('the scratch card on a touch screen', () => {
     for (let k = 1; k <= 8; k++) await f.move(box.x + box.width / 2 + k, box.y + box.height - 20 - k * 12);
     await f.end();
     await expect(page.locator('app-scratch .prize')).not.toHaveClass(/on/);
+  });
+});
+
+test.describe('the Slimfony page', () => {
+  test('is a page of its own, in English, with nothing of the CV in it', async ({ page }) => {
+    await page.goto('/slimfony/');
+    await expect(page.locator('h1')).toContainText('slimfony');
+    await expect(page).toHaveTitle(/slimfony\/core/);
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://er2es.github.io/slimfony/');
+    await expect(page.locator('app-home')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  });
+
+  test('has no accessibility violations, in the light and in the dark', async ({ page }) => {
+    for (const scheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.goto('/slimfony/');
+      await page.waitForTimeout(800);
+      const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+      expect(r.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
+  test('the chart shows the measured figures and follows the keyboard', async ({ page }) => {
+    await page.goto('/slimfony/');
+    const num = page.locator('.sl-big b');
+    await expect(num).toHaveText('44.3'); // authenticated, token remembered
+    const every = page.getByLabel('Verify the JWT signature on every request');
+    await expect(every).toBeDisabled();
+    // the page is a lazy chunk that hydrates a moment after the first paint: the first key press is retried until it takes
+    await expect(async () => {
+      await page.getByRole('button', { name: 'JWT EdDSA' }).focus();
+      await page.keyboard.press('Enter');
+      await expect(num).toHaveText('46.9', { timeout: 800 });
+    }).toPass();
+    await every.focus();
+    await page.keyboard.press('Space');
+    await expect(num).toHaveText('136.8');
+    await page.getByRole('button', { name: 'JWT RS256' }).click();
+    await expect(num).toHaveText('151.1');
+    await page.getByRole('button', { name: 'JWT ES256' }).click();
+    await expect(num).toHaveText('222.4');
+    await page.getByRole('button', { name: 'public route' }).click();
+    await expect(num).toHaveText('40.3');
+    await expect(every).toBeDisabled();
+    await expect(page.locator('.sl-fig')).toHaveAttribute('aria-label', /40\.3 microseconds/);
+  });
+
+  test('is reached from the project tile of the CV', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#p-slimfony a', { hasText: 'Project page' }).click();
+    await expect(page).toHaveURL(/\/slimfony\/$/);
+  });
+
+  test('works at 360 px and with reduced motion', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/slimfony/');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+    await expect(page.locator('.sl-top')).toBeVisible();
+    await expect(page.locator('.sl-core').first()).toBeVisible();
+  });
+});
+
+test.describe('the Fuzzphony page', () => {
+  test('is a page of its own, in English, with nothing of the CV in it', async ({ page }) => {
+    await page.goto('/fuzzphony/');
+    await expect(page.locator('h1')).toContainText('Fuzzphony');
+    await expect(page).toHaveTitle(/Fuzzphony/);
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://er2es.github.io/fuzzphony/');
+    await expect(page.locator('app-home')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  });
+
+  test('has no accessibility violations, in the light and in the dark', async ({ page }) => {
+    for (const scheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.goto('/fuzzphony/');
+      await page.waitForTimeout(1500);
+      const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+      expect(r.violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
+  test('the demo proofreads a typed query, by keyboard alone', async ({ page }) => {
+    await page.goto('/fuzzphony/');
+    await expect(page.locator('.fz-q')).toHaveValue('wireles mouse'); // the prerendered state
+    await expect(page.locator('.fz-hits li').first()).toContainText('Wireless mouse');
+    await expect(page.locator('.fz-k-ins')).toHaveCount(1);
+    const demo = page.locator('.fz-hr'); // (the linkage chapter has its own language buttons)
+    await demo.getByRole('button', { name: 'Magyar' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.fz-q')).toHaveValue('kavefozo');
+    await expect(page.locator('.fz-hits li')).toHaveCount(3);
+    await expect(page.locator('.fz-q')).toHaveAttribute('lang', 'hu');
+    await demo.getByRole('button', { name: '日本語' }).click();
+    await expect(page.locator('.fz-q')).toHaveValue('らーめん');
+    await expect(page.locator('.fz-hits li').first()).toContainText('ラーメン');
+    await demo.getByRole('button', { name: 'タワー' }).click();
+    await expect(page.locator('.fz-hits li')).toHaveCount(1);
+    await page.locator('.fz-q').fill('zebra');
+    await expect(page.locator('.fz-hits li')).toHaveCount(0);
+    await expect(page.locator('.fz-count')).toHaveText(/No product holds every word/);
+  });
+
+  test('the linkage chapter shows pairs in English and in Hungarian', async ({ page }) => {
+    await page.goto('/fuzzphony/');
+    const ch = page.locator('#fz-link-h').locator('xpath=ancestor::section');
+    await expect(ch.locator('.fz-stamp')).toHaveText('match');
+    await ch.getByRole('button', { name: 'Magyar' }).click();
+    await expect(ch.locator('.fz-lk')).toHaveAttribute('lang', 'hu');
+    await ch.getByRole('button', { name: 'Névrokonok' }).click();
+    await expect(ch.locator('.fz-stamp')).toHaveText('no match');
+  });
+
+  test('an address that does not exist gets a 404 page that works without a server round trip', async ({ page }) => {
+    const res = await page.goto('/fuzzfony');
+    expect(res?.status()).toBe(404);
+    await expect(page.getByRole('link', { name: /CV \(English\)/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'did you mean /fuzzphony/ ?' })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.body.className)).toMatch(/^u-/); // the script ran (the CSP let it)
+  });
+
+  test('is reached from the project tile of the CV', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#p-fuzzphony a', { hasText: 'Project page' }).click();
+    await expect(page).toHaveURL(/\/fuzzphony\/$/);
+  });
+
+  test('works at 360 px and with reduced motion', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/fuzzphony/');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+    await expect(page.locator('.fz-bad')).toBeVisible();
   });
 });
