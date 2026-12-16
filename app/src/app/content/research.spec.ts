@@ -1,4 +1,4 @@
-import { ARTICLES, TOPICS, cardTopics, filterTopics, formatDate, minutesLabel, toArticles, topicLabel, topicsOf, type Article } from './research';
+import { ARTICLES, featuredIn, weeklyIssue, TOPICS, cardTopics, filterTopics, formatDate, minutesLabel, toArticles, topicLabel, topicsOf, type Article } from './research';
 
 const art = (over: Partial<Article>): Article => ({ url: 'u', title: '', description: '', date: '2026-01-01', minutes: 1, tags: [], topics: [], ...over });
 
@@ -77,5 +77,24 @@ describe('labels', () => {
   it('writes the reading time', () => {
     expect(minutesLabel(9, 'en')).toBe('9 min read');
     expect(minutesLabel(9, 'hu')).toBe('9 perc');
+  });
+});
+
+describe('featuredIn', () => {
+  it('knows the article that the Symfony weekly linked, and only that', () => {
+    expect(featuredIn(ARTICLES.find((a) => a.title.startsWith("I couldn't touch the database"))?.url ?? '')).toEqual({
+      issue: 1031,
+      url: 'https://symfony.com/blog/a-week-of-symfony-1031-september-28-october-4-2026#they-talked-about-us:~:text=so%20I%20built%20search%20next%20to%20it',
+    });
+    expect(featuredIn('https://dev.to/_er2es_/is-this-the-same-customer-explainable-record-linkage-inside-postgresql-coming-to-fuzzphony-11-4cl8')?.issue).toBe(1039);
+    expect(featuredIn('https://dev.to/_er2es_/search-inside-postgresql-built-with-an-agent-fuzzphony-at-the-end-of-2026-4de6')?.issue).toBe(1041);
+    expect(featuredIn('https://dev.to/x/other')).toBeNull();
+  });
+});
+
+describe('weeklyIssue', () => {
+  it('gives the address of an issue that links an article, and nothing for another', () => {
+    expect(weeklyIssue(1039)?.url).toContain('a-week-of-symfony-1039-');
+    expect(weeklyIssue(1)).toBeNull();
   });
 });

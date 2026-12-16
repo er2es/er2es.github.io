@@ -80,7 +80,7 @@ export const hu: SiteContent = {
       other: 'Egyéb',
     },
   },
-  projects: { open: 'Megnézem a GitHubon' },
+  projects: { open: 'GitHub' },
   about: {
     education: {
       heading: 'Végzettség',
@@ -101,7 +101,7 @@ export const hu: SiteContent = {
     soft: { label: 'Soft skillek', team: 'Csapatjátékos', comms: 'Kommunikáció', solo: 'Önállóság', detail: 'Alaposság', solve: 'Problémamegoldás', learn: 'Tanulékonyság' },
     research: {
       heading: 'Írásaim',
-      intro: 'A dev.to-n írok cikkeket backendfejlesztésről, adatbázisokról, valamint tesztelésről és minőségbiztosításról, a saját projektjeim és tapasztalataim alapján.',
+      intro: 'A dev.to-n írok cikkeket backend fejlesztésről, adatbázisokról, valamint tesztelésről és minőségbiztosításról, a saját projektjeim és tapasztalataim alapján.',
     },
   },
   contact: {
@@ -171,12 +171,12 @@ export const hu: SiteContent = {
     },
     fuzzphony: {
       title: 'Fuzzphony',
-      summary: 'Saját, nyílt forráskódú keresőkönyvtáram PHP-hoz és Symfonyhoz, amely csak a PostgreSQL-re támaszkodik. Rangsorolt teljes szöveges keresést ad, amely elnézi az elírásokat és figyelmen kívül hagyja az ékezeteket, szűrőkkel és lekérdezőnyelvvel; nincs szükség hozzá Elasticsearchre, Meilisearchre vagy más külső szolgáltatásra. A meglévő táblákhoz nem nyúl: az indexet mellettük, egy külön táblában tárolja. AI-ügynökökkel, agentic workflow-ban készült, a minőségét pedig mutációs teszteléssel ellenőrzöm.',
+      summary: 'Saját, nyílt forráskódú keresőkönyvtáram PHP-hoz és Symfonyhoz, amely csak a PostgreSQL-re támaszkodik. Rangsorolt teljes szöveges keresést ad, amely elnézi az elírásokat és figyelmen kívül hagyja az ékezeteket, szűrőkkel és lekérdezőnyelvvel; nincs szükség hozzá Elasticsearchre, Meilisearchre vagy más külső szolgáltatásra. A meglévő táblákhoz nem nyúl: az indexet mellettük, egy külön táblában tárolja. AI-ügynökökkel, agentic workflow-ban készült, és sok minőségi kapun kell átmennie: kiterjedt tesztkészletek, mutációs tesztelés, PHPStan a legmagasabb szinten, Deptrac-szabályok az architektúrára és független review-k.',
       points: [],
     },
     slimfony: {
       title: 'Slimfony',
-      summary: 'Karcsú váz PHP-s mikroszolgáltatásokhoz, amely FrankenPHP worker módban fut, és néhány Symfony-komponensre épül. A konténer és az útvonalak már buildeléskor lefordulnak, és két kérés között semmi nem marad meg a memóriában. Alapból biztonságos: nem szivárog ki hibainformáció, és bekapcsolt hitelesítésnél (JWT) minden tiltott, amíg a hívó nincs azonosítva. A PostgreSQL-hozzáférés hosszú életű workerben is biztonságos, a Prometheus-metrikák és az állapot-ellenőrzés (health check) pedig be vannak építve.',
+      summary: 'Minimalista PHP-keretrendszer mikroszolgáltatásokhoz: FrankenPHP worker módban fut, és néhány Symfony-komponensre épül. A konténer és az útvonalak már buildeléskor lefordulnak, és két kérés között semmi nem marad meg a memóriában. Alapból biztonságos: nem szivárog ki hibainformáció, és bekapcsolt hitelesítésnél (JWT) minden tiltott, amíg a hívó nincs azonosítva. A PostgreSQL-hozzáférés hosszú életű workerben is biztonságos, a Prometheus-metrikák és az állapot-ellenőrzés (health check) pedig be vannak építve.',
       points: [],
     },
     'cv-site': {

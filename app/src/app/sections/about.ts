@@ -2,7 +2,7 @@ import { Component, DestroyRef, ElementRef, Injector, afterNextRender, afterRend
 import { EXTRA } from '../content/extra';
 import { Soft } from './soft';
 import { fetchArticles } from '../content/devto';
-import { ARTICLES, cardTopics, filterTopics, formatDate, minutesLabel, toArticles, topicLabel, type Article } from '../content/research';
+import { ARTICLES, cardTopics, featuredIn, filterTopics, formatDate, minutesLabel, toArticles, topicLabel, type Article } from '../content/research';
 import { FILES, type SiteContent } from '../content/model';
 
 @Component({
@@ -54,15 +54,18 @@ import { FILES, type SiteContent } from '../content/model';
               @for (n of [1, 2, 3, 4]; track n) { <li class="skel" aria-hidden="true"><i></i><i></i><i></i></li> }
             } @else {
             @for (a of shown(); track key(a); let i = $index) {
-              <li animate.enter="art-in" [style.--d.ms]="delay(i)">
+              <li animate.enter="art-in" [style.--d.ms]="delay(i)" [class.has-feat]="feat(a.url)">
                 <a class="art" [attr.href]="a.url" target="_blank" rel="noopener noreferrer">
                   <span class="meta"><time [attr.datetime]="a.date">{{ date(a.date) }}</time><span aria-hidden="true">·</span><span>{{ mins(a.minutes) }}</span></span>
                   <span class="t">{{ a.title }}<span class="sr-only"> {{ x().newTab }}</span></span>
                   @if (pills(a).length) {
-                    <span class="tags pills" aria-hidden="true">@for (id of pills(a); track id) { <span>{{ label(id) }}</span> }<i class="sel"></i></span>
+                    <span class="tags pills" aria-hidden="true">@for (id of pills(a); track id) { <span>{{ label(id) }}</span> }</span>
                   }
                   <svg class="go" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17L17 7M8 7h9v9" /></svg>
                 </a>
+                @if (feat(a.url); as f) {
+                  <a class="feat" [attr.href]="f.url" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" /></svg><span><span class="sr-only">{{ x().featured }}: </span>{{ x().weekly }} #{{ f.issue }}<span class="sr-only"> {{ x().newTab }}</span></span></a>
+                }
               </li>
             }
             }
@@ -86,10 +89,20 @@ import { FILES, type SiteContent } from '../content/model';
     .cards { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; gap: 0.75rem; align-content: start; } /* (start: while the list's height is set in between, its rows keep their own height instead of stretching) */
     .cards li + li { margin-top: 0; }
     .art { position: relative; display: grid; grid-template-rows: auto 1fr auto; gap: 0.5rem; height: 100%; padding: 1rem 2.5rem 1rem 1rem; border: 1px solid transparent; border-radius: var(--radius); background: var(--bg-2); color: var(--fg); text-decoration: none; transition: border-color var(--dur-fade) var(--ease-out), scale var(--dur-short) var(--ease-spring); }
+    li.has-feat { position: relative; } li.has-feat .art { padding-bottom: 3rem; }
+    .feat { position: absolute; left: 1rem; bottom: 0.75rem; display: inline-flex; align-items: center; gap: 0.375rem; min-height: 1.5rem; color: var(--fg); font: 600 0.8125rem / 1.3 var(--font); text-decoration: underline; text-decoration-color: var(--ring-accent); text-underline-offset: 0.25em; }
+    .feat svg { flex: none; color: var(--accent); }
+    .feat { transition: color var(--dur-fade) var(--ease-out); }
+    @media (hover: hover) { .feat:hover { color: var(--accent); text-decoration-color: currentColor; } .feat:hover svg { scale: 1.25; } }
+    .feat svg { transition: scale var(--dur-fade) var(--ease-out); }
+    .feat:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+    @media (prefers-reduced-motion: reduce) { .feat, .feat svg { transition: none; } }
     .meta { display: flex; flex-wrap: wrap; gap: 0 0.5rem; font: 400 0.8125rem / 1.4 var(--font); font-variant-numeric: tabular-nums; color: var(--fg-2); white-space: nowrap; }
     /* the topics of an article: the same pills as the tags of the role cards, every one of them (a smaller size, one row; they take the room under the arrow as well) */
-    .pills { align-self: end; margin-right: -1.5rem; font-size: 0.75rem; }
-    .pills span { padding: 0.2rem 0.5rem; }
+    /* the topics of an article are plain words, not chips: what can be clicked on the card is the card, and the mark of the newsletter (underlined) */
+    .pills { align-self: end; margin-inline: 0; font-size: 0.8125rem; color: var(--fg-2); }
+    .pills span { margin: 0; padding: 0; border: 0; background: none; border-radius: 0; }
+    .pills span + span::before { content: '·'; margin: 0 0.4rem; }
     .topics { position: relative; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
     /* the chosen chip's tint is a layer of its own, which slides to the chip that is chosen next (it is the chip's own background until the script has measured) */
     .ind { position: absolute; left: 0; top: 0; z-index: 0; width: var(--iw, 0px); height: var(--ih, 0px); translate: var(--ix, 0px) var(--iy, 0px); border-radius: 999px; background: var(--tint-hover); border: 1px solid var(--line); pointer-events: none; opacity: 0; }
@@ -302,6 +315,7 @@ export class About {
   }
 
   protected pills = cardTopics;
+  protected feat = featuredIn;
   protected label = (id: string): string => topicLabel(id, this.c().lang);
   protected date = (iso: string): string => formatDate(iso, this.c().lang);
   protected mins = (n: number): string => minutesLabel(n, this.c().lang);

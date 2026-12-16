@@ -25,6 +25,12 @@ export interface ExtraText {
   contentLicence: string;
   /** Appended (visually hidden) to links that open in a new tab. */
   newTab: string;
+  /** The mark on an article that the Symfony weekly newsletter linked ("They talked about us"). */
+  featured: string;
+  /** Read by a screen reader after the name of a press link on a project card. */
+  pressNote: string;
+  /** The newsletter's name on the mark: English on the English page, Hungarian on the Hungarian one. */
+  weekly: string;
   /** The link to a project's own page on this site, and its note that the page is in English. */
   projectPage: string;
   inEnglish: string;
@@ -89,6 +95,9 @@ export const EXTRA: Record<Locale, ExtraText> = {
     source: 'Source',
     contentLicence: 'Content: all rights reserved',
     newTab: '(opens in a new tab)',
+    featured: 'Featured in A Week of Symfony',
+    pressNote: 'an article about the project',
+    weekly: 'A Week of Symfony',
     projectPage: 'Project page',
     inEnglish: '(in English)',
     toTop: 'Back to top',
@@ -143,6 +152,9 @@ export const EXTRA: Record<Locale, ExtraText> = {
     source: 'Forráskód',
     contentLicence: 'Tartalom: minden jog fenntartva',
     newTab: '(új lapon nyílik)',
+    featured: 'Szerepel a Symfony heti összefoglalójában',
+    pressNote: 'cikk a projektről',
+    weekly: 'Symfony heti összefoglaló',
     projectPage: 'Projektoldal',
     inEnglish: '(angol nyelvű)',
     toTop: 'Vissza a tetejére',

@@ -35,6 +35,10 @@ export interface Fact {
   url?: string;
   /** A page of this site about the project (the repository link stays `url`). */
   page?: string;
+  /** An article about the project in the press (shown as a link on its card). */
+  press?: { name: string; url: string };
+  /** The issues of the Symfony weekly (A Week of Symfony) whose "They talked about us" section links articles about the project. */
+  weekly?: readonly number[];
   keywords: readonly string[];
 }
 
@@ -60,7 +64,9 @@ export const FACTS: readonly Fact[] = [
   { id: 'sport-programme', kind: 'project', main: false, inGraph: false, start: 2013, end: 2015,
     keywords: ['Legacy PHP', 'Bootstrap', 'jQuery'] },
   { id: 'fuzzphony', kind: 'project', main: false, inGraph: false, start: null, end: null,
-    url: 'https://github.com/er2es/fuzzphony', page: '/fuzzphony/', keywords: ['PHP', 'Symfony', 'PostgreSQL', 'Mutation testing'] },
+    url: 'https://github.com/er2es/fuzzphony', page: '/fuzzphony/',
+    weekly: [1031, 1039, 1041],
+    press: { name: 'PHP Magazine', url: 'https://phpmagazine.net/2026/11/fuzzphony-postgresql-search-php-without-elasticsearch.html' }, keywords: ['PHP', 'Symfony', 'PostgreSQL', 'Mutation testing'] },
   { id: 'slimfony', kind: 'project', main: false, inGraph: false, start: null, end: null,
     url: 'https://github.com/slimfony/core', page: '/slimfony/', keywords: ['PHP', 'Symfony', 'FrankenPHP', 'PostgreSQL', 'Prometheus'] },
   { id: 'cv-site', kind: 'project', main: false, inGraph: false, start: 2026, end: 2026,

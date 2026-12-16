@@ -73,3 +73,20 @@ export function formatDate(iso: string, lang: Locale): string {
 }
 
 export const minutesLabel = (n: number, lang: Locale): string => (lang === 'hu' ? `${n} perc` : `${n} min read`);
+
+/** Articles that the "They talked about us" section of the A Week of Symfony newsletter linked: the dev.to address, and the issue. */
+/** The address of the section of the issue, with a text fragment that makes the browser mark the very entry (where it cannot, it still lands on the section). */
+const issue = (n: number, slug: string, text: string): { issue: number; url: string } => ({
+  issue: n,
+  url: `https://symfony.com/blog/a-week-of-symfony-${n}-${slug}#they-talked-about-us:~:text=${encodeURIComponent(text)}`,
+});
+const FEATURED: Readonly<Record<string, { issue: number; url: string }>> = {
+  'https://dev.to/_er2es_/i-couldnt-touch-the-database-so-i-built-search-next-to-it-1pjn': issue(1031, 'september-28-october-4-2026', 'so I built search next to it'),
+  'https://dev.to/_er2es_/is-this-the-same-customer-explainable-record-linkage-inside-postgresql-coming-to-fuzzphony-11-4cl8': issue(1039, 'november-23-29-2026', 'Explainable record linkage'),
+  'https://dev.to/_er2es_/search-inside-postgresql-built-with-an-agent-fuzzphony-at-the-end-of-2026-4de6': issue(1041, 'december-7-13-2026', 'built with an agent'),
+};
+
+export const featuredIn = (articleUrl: string): { issue: number; url: string } | null => FEATURED[articleUrl] ?? null;
+
+/** The address of an issue of the Symfony weekly that links one of the articles (its "They talked about us" section). */
+export const weeklyIssue = (n: number): { issue: number; url: string } | null => Object.values(FEATURED).find((f) => f.issue === n) ?? null;
