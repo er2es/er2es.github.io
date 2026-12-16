@@ -2,6 +2,7 @@ import { Component, DestroyRef, afterNextRender, computed, inject, input, signal
 import { EXTRA } from '../content/extra';
 import { centreDelta } from '../core/centre';
 import { FACT_BY_ID, FILES, PROJECT_ORDER, period, tagLabel, type SiteContent } from '../content/model';
+import { weeklyIssue } from '../content/research';
 
 @Component({
   selector: 'app-projects',
@@ -41,11 +42,22 @@ import { FACT_BY_ID, FILES, PROJECT_ORDER, period, tagLabel, type SiteContent } 
                   {{ c().projects.open }}<span class="sr-only"> · {{ c().items[id].title }} {{ x().newTab }}</span>
                 </a>
               @if (page(id); as pg) {
-                <a class="link-action" [attr.href]="pg" hreflang="en">
+                <a class="link-action" [attr.href]="pg" hreflang="en" target="_blank" rel="noopener noreferrer">
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M7 6.5h.01M10 6.5h.01" /></svg>
-                  {{ x().projectPage }}<span class="sr-only"> · {{ c().items[id].title }} {{ x().inEnglish }}</span>
+                  {{ x().projectPage }}<span class="sr-only"> · {{ c().items[id].title }} {{ x().inEnglish }} · {{ x().newTab }}</span>
                 </a>
               }
+              @if (press(id); as pr) {
+                <a class="link-action" [attr.href]="pr.url" hreflang="en" target="_blank" rel="noopener noreferrer">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7" /></svg>
+                  {{ pr.name }}<span class="sr-only"> · {{ x().pressNote }} · {{ c().items[id].title }} {{ x().inEnglish }} · {{ x().newTab }}</span>
+                </a>
+              }
+                </p>
+              }
+              @if (weekly(id).length) {
+                <p class="weekly"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" /></svg><span>{{ x().featured }}:</span>
+                  @for (w of weekly(id); track w.issue) { <a [attr.href]="w.url" target="_blank" rel="noopener noreferrer">#{{ w.issue }}<span class="sr-only"> {{ x().newTab }}</span></a> }
                 </p>
               }
             </li>
@@ -55,6 +67,10 @@ import { FACT_BY_ID, FILES, PROJECT_ORDER, period, tagLabel, type SiteContent } 
     </section>
   `,
   styles: [`
+    .weekly { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; margin: 0.75rem 0 0; font-size: 0.875rem; color: var(--fg-2); }
+    .weekly svg { flex: none; color: var(--accent); }
+    .weekly a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--ring-accent); text-underline-offset: 0.25em; }
+    @media (hover: hover) { .weekly a:hover { color: var(--accent); text-decoration-color: currentColor; } }
     .acts { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
     .cards { display: grid; gap: 1rem; margin-top: 1.5rem; }
     .card { gap: 0.75rem; outline: none; }
@@ -265,5 +281,7 @@ export class Projects {
   protected tag = (k: string): string => tagLabel(k, this.c().lang);
   protected kw = (id: (typeof PROJECT_ORDER)[number]) => FACT_BY_ID[id].keywords;
   protected url = (id: (typeof PROJECT_ORDER)[number]) => FACT_BY_ID[id].url ?? null;
+  protected weekly = (id: (typeof PROJECT_ORDER)[number]) => (FACT_BY_ID[id].weekly ?? []).map(weeklyIssue).filter((w) => w !== null);
+  protected press = (id: (typeof PROJECT_ORDER)[number]) => FACT_BY_ID[id].press ?? null;
   protected page = (id: (typeof PROJECT_ORDER)[number]) => FACT_BY_ID[id].page ?? null;
 }

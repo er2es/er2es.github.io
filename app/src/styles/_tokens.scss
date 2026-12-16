@@ -150,13 +150,28 @@ app-fuzzphony {
   @include fz-dark;
 }
 
-// The Slimfony page: a measuring-instrument datasheet. Cool white sheet, black hairlines, one signal orange. Always light.
+// The Slimfony page: black on a cool white sheet; orange only marks the measured request. At night the same sheet, inverted.
+@mixin sl-dark {
+  --bd: #0e0e0c;
+  --panel: #1d1d1a;
+  --ink: #f2f2ec;
+  --ink-2: #b5b5ab;
+  --signal: #ff5a1a;
+  --rule: rgb(242 242 236 / 0.25);
+}
 app-slimfony {
   --bd: #f5f5f1;
   --panel: #e7e7e0;
   --ink: #0c0c0c;
   --ink-2: #4a4a44;
   --signal: #ff4a00;
-  --signal-t: #8a2200;
   --rule: rgb(12 12 12 / 0.22);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) app-slimfony {
+    @include sl-dark;
+  }
+}
+:root[data-theme='dark'] app-slimfony {
+  @include sl-dark;
 }
