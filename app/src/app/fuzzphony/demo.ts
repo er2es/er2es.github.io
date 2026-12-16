@@ -4,7 +4,7 @@ import { CATALOGUE_EN, CATALOGUE_HU, CATALOGUE_JA, bigrams, editScript, foldOps,
 type Lang = 'en' | 'hu' | 'ja';
 const LANGS: Record<Lang, { label: string; tag: string; catalogue: readonly string[]; examples: readonly string[]; note: string }> = {
   en: { label: 'English', tag: 'en', catalogue: CATALOGUE_EN, examples: ['wireles mouse', 'hedphones', 'keybord', 'cable'], note: 'A slip is forgiven per word, and the last word may still be growing. Look-alikes are honest: cable also finds table.' },
-  hu: { label: 'Magyar', tag: 'hu', catalogue: CATALOGUE_HU, examples: ['kavefozo', 'proszivo', 'mosogato', 'asztali lampa'], note: 'Accents are folded, so kavefozo is Kávéfőző. A swap of two letters is one slip.' },
+  hu: { label: 'Magyar', tag: 'hu', catalogue: CATALOGUE_HU, examples: ['kavefozo', 'porzsivo', 'vizforalo', 'asztli lampa'], note: 'Accents are folded, so kavefozo is Kávéfőző. Typos are forgiven too: porzsivo swaps two letters, vizforalo drops one.' },
   ja: { label: '日本語', tag: 'ja', catalogue: CATALOGUE_JA, examples: ['らーめん', 'ﾜｲﾔﾚｽ', 'タワー', '京都 抹茶'], note: 'Japanese has no spaces to split on. The experimental cjk analyzer reads two-character tokens, with no word segmentation: hiragana and katakana are the same letters to it, and so are full- and half-width forms.' },
 };
 const SHOWN = 8;
@@ -29,6 +29,7 @@ interface Row { name: string; score: number; width: number; parts: { text: strin
     <p class="fz-try"><span>Try</span>
       @for (e of L[lang()].examples; track e) { <button type="button" class="fz-chip" [attr.lang]="L[lang()].tag" [attr.aria-pressed]="e === q()" (click)="type(e)">{{ e }}</button> }
     </p>
+    <p class="fz-cat" [attr.lang]="L[lang()].tag"><span lang="en">What is in the catalogue</span> @for (n of L[lang()].catalogue; track n) { <i>{{ n }}</i> }</p>
 
     <ol class="fz-proofs" [attr.lang]="L[lang()].tag" aria-label="How each typed word was read">
       @for (p of proofs(); track p.key) {
@@ -60,7 +61,8 @@ interface Row { name: string; score: number; width: number; parts: { text: strin
     .fz-langs { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; }
     .fz-field { display: grid; gap: .25rem; margin-top: 1.25rem; }
     .fz-lbl { font: 600 .75rem/1 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
-    .fz-q { width: 100%; padding: .25em 0; background: transparent; color: var(--ink); border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; font: 400 clamp(2rem, 7vw, 3.5rem)/1.15 'Newsreader', 'Source Sans 3', Georgia, serif; outline: none; }
+    .fz-q { width: 100%; padding: .25em 0; background: transparent; color: var(--ink); border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; font: 400 clamp(2rem, 7vw, 3.5rem)/1.15 var(--font); outline: none; }
+    .fz-cat { margin: 1rem 0 0; font-size: .9375rem; line-height: 1.6; color: var(--ink-2); } .fz-cat span { display: block; margin-bottom: .15rem; font: 600 .6875rem/1.4 var(--font); letter-spacing: .1em; text-transform: uppercase; } .fz-cat i { font-style: normal; } .fz-cat i + i::before { content: ' · '; }
     .fz-q:focus-visible { border-bottom-color: var(--red); box-shadow: 0 2px 0 var(--red); }
     .fz-try { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 1rem 0 0; font: 600 .75rem/1 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
     .fz-chip { min-height: 2.75rem; padding: 0 .9rem; background: transparent; color: var(--ink); border: 1px solid var(--ink); border-radius: 0; font: 400 .9375rem/1 var(--mono); cursor: pointer; letter-spacing: 0; text-transform: none; transition: background-color var(--dur-fade) var(--ease-out); }
@@ -71,7 +73,7 @@ interface Row { name: string; score: number; width: number; parts: { text: strin
     .fz-ops { display: flex; flex-wrap: wrap; margin: 0; font: 400 clamp(1.75rem, 7vw, 2.75rem)/1 var(--mono); }
     .fz-op { position: relative; display: inline-grid; justify-items: center; min-width: .62em; }
     .fz-ops:lang(ja) .fz-op b, .fz-ops:lang(ja) .fz-op i { font-family: var(--font), sans-serif; font-style: normal; }
-    .fz-op i { min-height: 1.1em; font-style: normal; color: var(--red-t); font-family: 'Newsreader', 'Source Sans 3', Georgia, serif; font-style: italic; }
+    .fz-op i { min-height: 1.1em; font-style: normal; color: var(--red-t); font-family: var(--font); font-style: italic; }
     .fz-op b { font-weight: 400; position: relative; }
     .fz-k-sub b, .fz-k-del b { color: var(--ink-2); }
     .fz-k-sub b::after, .fz-k-del b::after { content: ''; position: absolute; left: -.05em; right: -.05em; top: 52%; height: 2px; background: var(--red); transform-origin: left; animation: fz-draw var(--dur-long) var(--ease-out) both; animation-delay: calc(var(--i) * 140ms); }

@@ -38,14 +38,17 @@ const PAIRS = [
   ['dark', 'proof: ink on paper', '#ece6d8', '#161512', 7],
   ['dark', 'proof: secondary ink on paper', '#b9b2a2', '#161512', 7],
   ['dark', 'proof: red text on paper', '#ff8a7a', '#161512', 7],
-  // the Slimfony page (instrument datasheet, always light)
+  // the Slimfony page (instrument datasheet)
   ['light', 'datasheet: ink on sheet', '#0c0c0c', '#f5f5f1', 7],
   ['light', 'datasheet: ink on panel', '#0c0c0c', '#e7e7e0', 7],
   ['light', 'datasheet: secondary ink on sheet', '#4a4a44', '#f5f5f1', 7],
   ['light', 'datasheet: secondary ink on panel', '#4a4a44', '#e7e7e0', 7],
-  ['light', 'datasheet: signal text on sheet', '#8a2200', '#f5f5f1', 7],
-  ['light', 'datasheet: signal text on panel', '#8a2200', '#e7e7e0', 7],
   ['light', 'datasheet: sheet on ink', '#f5f5f1', '#0c0c0c', 7],
+  ['dark', 'datasheet: ink on sheet', '#f2f2ec', '#0e0e0c', 7],
+  ['dark', 'datasheet: ink on panel', '#f2f2ec', '#1d1d1a', 7],
+  ['dark', 'datasheet: secondary ink on sheet', '#b5b5ab', '#0e0e0c', 7],
+  ['dark', 'datasheet: secondary ink on panel', '#b5b5ab', '#1d1d1a', 7],
+  ['dark', 'datasheet: sheet on ink', '#0e0e0c', '#f2f2ec', 7],
 ];
 
 let failed = false;

@@ -80,7 +80,7 @@ export const en: SiteContent = {
       other: 'Other',
     },
   },
-  projects: { open: 'See it on GitHub' },
+  projects: { open: 'GitHub' },
   about: {
     education: {
       heading: 'Education',
@@ -171,7 +171,7 @@ export const en: SiteContent = {
     },
     fuzzphony: {
       title: 'Fuzzphony',
-      summary: 'My open-source search library for PHP and Symfony, built on PostgreSQL alone. It adds ranked full-text search that tolerates typos and ignores accents, with filters and a query language, and needs no Elasticsearch, Meilisearch or other external service. Existing tables stay as they are: the index lives in a separate table beside them. Built in an AI-agent-assisted workflow; mutation testing keeps its quality in check.',
+      summary: 'My open-source search library for PHP and Symfony, built on PostgreSQL alone. It adds ranked full-text search that tolerates typos and ignores accents, with filters and a query language, and needs no Elasticsearch, Meilisearch or other external service. Existing tables stay as they are: the index lives in a separate table beside them. Built in an AI-agent-assisted workflow and held by many quality gates: extensive test suites, mutation testing, PHPStan at its highest level, Deptrac architecture rules and independent reviews.',
       points: [],
     },
     slimfony: {

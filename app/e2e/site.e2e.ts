@@ -1740,7 +1740,8 @@ test.describe('the scratch card on a touch screen', () => {
 test.describe('the Slimfony page', () => {
   test('is a page of its own, in English, with nothing of the CV in it', async ({ page }) => {
     await page.goto('/slimfony/');
-    await expect(page.locator('h1')).toContainText('slimfony');
+    await expect(page.locator('h1')).toContainText('FrankenPHP worker mode');
+    await expect(page.getByRole('link', { name: /Back to the CV/ })).toHaveCount(0);
     await expect(page).toHaveTitle(/slimfony\/core/);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://er2es.github.io/slimfony/');
     await expect(page.locator('app-home')).toHaveCount(0);
@@ -1784,8 +1785,8 @@ test.describe('the Slimfony page', () => {
 
   test('is reached from the project tile of the CV', async ({ page }) => {
     await page.goto('/');
-    await page.locator('#p-slimfony a', { hasText: 'Project page' }).click();
-    await expect(page).toHaveURL(/\/slimfony\/$/);
+    const [tab] = await Promise.all([page.context().waitForEvent('page'), page.locator('#p-slimfony a', { hasText: 'Project page' }).click()]);
+    await expect(tab).toHaveURL(/\/slimfony\/$/);
   });
 
   test('works at 360 px and with reduced motion', async ({ page }) => {
@@ -1801,7 +1802,7 @@ test.describe('the Slimfony page', () => {
 test.describe('the Fuzzphony page', () => {
   test('is a page of its own, in English, with nothing of the CV in it', async ({ page }) => {
     await page.goto('/fuzzphony/');
-    await expect(page.locator('h1')).toContainText('Fuzzphony');
+    await expect(page.locator('h1')).toContainText('Typo-tolerant search for PHP');
     await expect(page).toHaveTitle(/Fuzzphony/);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://er2es.github.io/fuzzphony/');
     await expect(page.locator('app-home')).toHaveCount(0);
@@ -1859,8 +1860,10 @@ test.describe('the Fuzzphony page', () => {
 
   test('is reached from the project tile of the CV', async ({ page }) => {
     await page.goto('/');
-    await page.locator('#p-fuzzphony a', { hasText: 'Project page' }).click();
-    await expect(page).toHaveURL(/\/fuzzphony\/$/);
+    const link = page.locator('#p-fuzzphony a', { hasText: 'Project page' });
+    await expect(link).toHaveAttribute('target', '_blank');
+    const [tab] = await Promise.all([page.context().waitForEvent('page'), link.click()]);
+    await expect(tab).toHaveURL(/\/fuzzphony\/$/);
   });
 
   test('works at 360 px and with reduced motion', async ({ page }) => {
@@ -1868,6 +1871,49 @@ test.describe('the Fuzzphony page', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/fuzzphony/');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
-    await expect(page.locator('.fz-bad')).toBeVisible();
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.getByRole('link', { name: /Back to the CV/ })).toHaveCount(0);
   });
 });
+
+test('an article that the Symfony weekly linked carries a mark with a link to the issue', async ({ page }) => {
+  await answerDevto(page, { message: 'no' }, 503); // the list from the build stays
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/');
+  await page.locator('#about-research').scrollIntoViewIfNeeded();
+  for (let i = 0; i < 3; i++) await page.locator('.more-articles:visible').first().click({ timeout: 1500 }).catch(() => undefined);
+  const mark = page.locator('.feat');
+  await expect(mark).toHaveCount(3);
+  await expect(page.locator('.feat[href*="1031"]')).toHaveAttribute('href', /#they-talked-about-us:~:text=/);
+  for (const n of [1031, 1039, 1041]) {
+    const m = page.locator(`.feat[href*="a-week-of-symfony-${n}-"]`);
+    await expect(m).toHaveCount(1);
+    await expect(m).toHaveAttribute('target', '_blank');
+    await expect(m).toContainText(`A Week of Symfony #${n}`);
+  }
+  await expect(page.locator('.feat[href*="1031"]').locator('xpath=preceding-sibling::a[1]')).toHaveAttribute('href', /i-couldnt-touch-the-database/);
+});
+
+test('the Fuzzphony project card links the PHP Magazine article, in a new tab', async ({ page }) => {
+  await page.goto('/');
+  const link = page.locator('#p-fuzzphony a', { hasText: 'PHP Magazine' });
+  await expect(link).toHaveAttribute('href', /phpmagazine\.net\/2026\/11\/fuzzphony-postgresql-search-php-without-elasticsearch/);
+  await expect(link).toHaveAttribute('target', '_blank');
+});
+
+for (const path of ['/fuzzphony/', '/slimfony/']) {
+  test(`${path} starts in the theme of the system and has a switch in the top bar that keeps its choice`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto(path);
+    const sw = page.getByRole('switch', { name: /Dark/ });
+    await expect(sw).toHaveAttribute('aria-checked', 'false');
+    const bg = () => page.evaluate((tag) => getComputedStyle(document.querySelector(tag)!).backgroundColor, path === '/fuzzphony/' ? 'app-fuzzphony' : 'app-slimfony');
+    const light = await bg();
+    await sw.click();
+    await expect(sw).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect.poll(bg).not.toBe(light);
+    await page.reload();
+    await expect(page.getByRole('switch', { name: /Dark/ })).toHaveAttribute('aria-checked', 'true');
+  });
+}
