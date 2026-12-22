@@ -71,12 +71,10 @@ const ROWS = LAYOUT.rows.map((row, i) => ({
                     <p class="tags"><span class="sr-only">{{ c().ui.tags }}: </span>@for (k of r.fact.keywords; track k) { <span>{{ tag(k) }}</span> }<i class="sel" aria-hidden="true"></i></p>
                   }
                 </details>
-                <!-- the keys of an open card, which a click uses as well as the keyboard (outside the summary: a button must not be inside it) -->
-                <div class="keys">
-                  <button type="button" class="key up" [disabled]="first" [attr.aria-label]="x().prevRole" (mousedown)="$event.preventDefault()" (click)="stepBy(-1)">↑</button>
-                  <button type="button" class="key down" [disabled]="last" [attr.aria-label]="x().nextRole" (mousedown)="$event.preventDefault()" (click)="stepBy(1)">↓</button>
-                  <button type="button" class="key esc" [attr.aria-label]="x().closeRole" (mousedown)="$event.preventDefault()" (click)="putAway($event)">esc</button>
-                </div>
+                <!-- the round X of an open card, as on the project tiles (outside the summary: a button must not be inside it) -->
+                <button type="button" class="shut" [attr.aria-label]="x().closeRole" [attr.data-tip]="x().closeRole" data-tip-pos="bottom" data-tip-align="end" (mousedown)="$event.preventDefault()" (click)="putAway($event)">
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                </button>
               </div>
             </li>
           }
@@ -155,22 +153,23 @@ const ROWS = LAYOUT.rows.map((row, i) => ({
      * they are. Nothing under it has to be laid out again while it opens or closes, which is what keeps the motion smooth. Closed, an entry is the bar it always was (the bar has a fixed height; the card is
      * taken out of the flow and sits on it). One card at a time.
      */
-    .keys { display: none; } /* (only a wide screen's open card has them) */
+    .shut { display: none; } /* (only a wide screen's open card has it) */
     @media (min-width: 1000px) {
       #experience:has(details[open]), #experience:has(details.closing) { content-visibility: visible; } /* the section is not clipped to its own box while a card lies over what is below it (it is back to auto when the card has gone) */
       .body { position: relative; height: calc(44px + 0.25rem); }
       details { position: absolute; inset-inline: 0; top: 0; }
       summary { white-space: nowrap; }
       .org { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-      /* the keys of an open card: Up and Down step between the entries, Escape puts it away (a click does too); dim at the ends of the log */
-      .keys { position: absolute; z-index: 11; right: 5.75rem; top: 22px; translate: 0 calc(-50% - 3px); gap: 0.25rem; }
-      @media (hover: hover) { .body details[open] ~ .keys { display: inline-flex; animation: keys-in var(--dur-med) var(--ease-out) 150ms both; } }
-      .keys[data-step] { animation: none !important; } /* a card brought by a key has its keys at once */
-      @keyframes keys-in { from { opacity: 0; } }
-      .key { min-width: 1.25rem; padding: 0.15rem 0.3rem; border: 1px solid var(--line); border-radius: 5px; background: none; color: var(--fg-2); font: 500 0.6875rem / 1 var(--font); text-align: center; cursor: pointer; transition: background-color var(--dur-fade) var(--ease-out), color var(--dur-fade) var(--ease-out), opacity var(--dur-fade) var(--ease-out), scale var(--dur-short) var(--ease-spring); }
-      @media (hover: hover) { .key:not(:disabled):hover { background: var(--tint-hover); color: var(--fg); } }
-      .key:active:not(:disabled), .keys[data-hit='up'] .up, .keys[data-hit='down'] .down { background: var(--tint-hover); color: var(--fg); scale: 0.92; transition-duration: var(--dur-tap); transition-timing-function: var(--ease-out); }
-      .key:disabled { opacity: 0.35; cursor: default; }
+      .shut { position: absolute; z-index: 11; top: 0.5rem; right: 0.5rem; width: 24px; height: 24px; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: none; color: var(--fg-2); cursor: pointer; transition: background-color var(--dur-fade) var(--ease-out), color var(--dur-fade) var(--ease-out), scale var(--dur-short) var(--ease-spring); }
+      .body details[open] ~ .shut { display: grid; animation: shut-in var(--dur-med) var(--ease-out) 150ms both; }
+      details[open] > summary::after { display: none; } /* the X takes the place of the chevron */
+      details[open] > summary { padding-inline-end: 3rem; } /* (room for the X beside the years) */
+      /* the page behind an open card is dimmed (it is fixed, so it also covers what the card reaches over in the next section); it lets every click through, and goes with the card */
+      .log:has(details[open])::before { content: ''; position: fixed; inset: 0; z-index: 8; pointer-events: none; background: color-mix(in srgb, var(--bg) 62%, transparent); animation: scrim-in var(--dur-med) var(--ease-out) both; }
+      @keyframes scrim-in { from { opacity: 0; } }
+      @media (hover: hover) { .shut:hover { background: var(--tint-hover); color: var(--fg); } }
+      .shut:active { scale: var(--press-scale); background: var(--tint-hover); transition-duration: var(--dur-tap); transition-timing-function: var(--ease-out); }
+      @keyframes shut-in { from { opacity: 0; } }
       .row:has(details.closing) { position: relative; z-index: 9; } /* a card that is going away lies under the one that is coming */
       .row:has(details[open]) { position: relative; z-index: 10; }
       details[open] { -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); box-shadow: 0 0 0 1px var(--ring), 0 30px 70px -28px rgb(0 0 0 / 0.45), 0 10px 24px -14px rgb(0 0 0 / 0.25); scale: 1.008; translate: 0 -3px; }
@@ -295,7 +294,6 @@ export class Experience {
           return;
         }
         const t = e.target as Element;
-        if (t.closest('.keys')) return; // the keys have stepped to another card already, which this click is not outside of
         if (t.closest('main') && !open.closest('.row')?.contains(t)) open.open = false; // a click in the page, not in a dialog or on the bars (a search result opens a card by a click of its own)
       };
       document.addEventListener('click', away);
@@ -349,15 +347,6 @@ export class Experience {
     this.hand();
     next.open = true;
     next.querySelector('summary')?.focus({ preventScroll: true });
-    const keys = next.closest('.body')?.querySelector('.keys');
-    keys?.setAttribute('data-step', '');
-    keys?.setAttribute('data-hit', dir > 0 ? 'down' : 'up');
-    setTimeout(() => keys?.removeAttribute('data-hit'), 260);
-  }
-
-  /** The small keys of an open card, clicked. */
-  protected stepBy(dir: 1 | -1): void {
-    this.step(dir);
   }
 
   protected putAway(e: Event): void {

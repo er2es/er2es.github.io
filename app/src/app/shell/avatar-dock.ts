@@ -2,6 +2,19 @@ import { Component, DestroyRef, afterNextRender, inject } from '@angular/core';
 
 const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
 
+/** Paints the picture into the canvas, covering it, at the pixel size of the slot. */
+function paint(canvas: HTMLCanvasElement, img: HTMLImageElement, slot: HTMLElement): void {
+  const px = Math.max(1, Math.round(slot.getBoundingClientRect().width * (window.devicePixelRatio || 1)));
+  canvas.width = px;
+  canvas.height = px;
+  // like `object-fit: cover`, in destination coordinates (the source rectangle of drawImage counts the file's own pixels, not the picture's size, which differ for a 2x file)
+  const scale = Math.max(px / img.naturalWidth, px / img.naturalHeight);
+  const w = img.naturalWidth * scale;
+  const h = img.naturalHeight * scale;
+  canvas.getContext('2d')?.drawImage(img, (px - w) / 2, (px - h) / 2, w, h);
+  canvas.dataset['src'] = img.currentSrc || img.src;
+}
+
 /**
  * The hero portrait hands itself over to the header as the visitor scrolls: it drains away from the top (its top edge sinks
  * until nothing is left) while the small slot in the header, next to the monogram, fills with the same photo from the bottom,
@@ -23,15 +36,20 @@ export class AvatarDock {
       const reduce = matchMedia('(prefers-reduced-motion: reduce)');
       let raf = 0;
       let box: HTMLElement | null = null;
+      let painting = false;
 
       const frame = (): void => {
         raf = 0;
         const img = document.querySelector<HTMLImageElement>('.portrait img');
         const slot = document.querySelector<HTMLElement>('.avatar-slot');
-        const fill = slot?.querySelector<HTMLImageElement>('.fill');
+        const fill = slot?.querySelector<HTMLCanvasElement>('canvas.fill');
         if (!img || !slot || !fill) return;
-        const src = img.currentSrc || img.src;
-        if (src && fill.src !== src) fill.src = src; // the file the hero already downloaded: no extra request
+        // the small photo is painted from the hero's own picture once it is in: nothing is requested a second time (an image with the same address, set while the first is on its way, starts a second download)
+        if (!img.complete) img.addEventListener('load', request, { once: true });
+        else if (img.naturalWidth && fill.dataset['src'] !== (img.currentSrc || img.src) && !painting) {
+          painting = true;
+          img.decode().then(() => paint(fill, img, slot)).catch(() => undefined).finally(() => (painting = false));
+        }
 
         const nextBox = img.closest<HTMLElement>('.portrait');
         if (box && box !== nextBox) box.style.removeProperty('--p');
