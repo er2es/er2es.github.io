@@ -1883,11 +1883,12 @@ test('an article that the Symfony weekly linked carries a mark with a link to th
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
   await page.locator('#about-research').scrollIntoViewIfNeeded();
-  for (let i = 0; i < 3; i++) await page.locator('.more-articles:visible').first().click({ timeout: 1500 }).catch(() => undefined);
+  for (let i = 0; i < 6; i++) await page.locator('.more-articles:visible').first().click({ timeout: 1500 }).catch(() => undefined);
   const mark = page.locator('.feat');
-  await expect(mark).toHaveCount(3);
+  await expect(mark).toHaveCount(4);
+  await expect(page.locator('#p-slimfony .weekly a')).toHaveAttribute('href', /a-week-of-symfony-1038-/);
   await expect(page.locator('.feat[href*="1031"]')).toHaveAttribute('href', /#they-talked-about-us:~:text=/);
-  for (const n of [1031, 1039, 1041]) {
+  for (const n of [1031, 1038, 1039, 1041]) {
     const m = page.locator(`.feat[href*="a-week-of-symfony-${n}-"]`);
     await expect(m).toHaveCount(1);
     await expect(m).toHaveAttribute('target', '_blank');

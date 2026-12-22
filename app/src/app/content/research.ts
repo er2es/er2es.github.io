@@ -84,6 +84,7 @@ const FEATURED: Readonly<Record<string, { issue: number; url: string }>> = {
   'https://dev.to/_er2es_/i-couldnt-touch-the-database-so-i-built-search-next-to-it-1pjn': issue(1031, 'september-28-october-4-2026', 'so I built search next to it'),
   'https://dev.to/_er2es_/is-this-the-same-customer-explainable-record-linkage-inside-postgresql-coming-to-fuzzphony-11-4cl8': issue(1039, 'november-23-29-2026', 'Explainable record linkage'),
   'https://dev.to/_er2es_/search-inside-postgresql-built-with-an-agent-fuzzphony-at-the-end-of-2026-4de6': issue(1041, 'december-7-13-2026', 'built with an agent'),
+  'https://dev.to/_er2es_/slimfony-a-small-php-84-core-for-frankenphp-worker-mode-with-its-benchmarks-and-its-limits-1dbe': issue(1038, 'november-16-22-2026', 'a small PHP 8.4 core'),
 };
 
 export const featuredIn = (articleUrl: string): { issue: number; url: string } | null => FEATURED[articleUrl] ?? null;
