@@ -88,6 +88,7 @@ describe('featuredIn', () => {
     });
     expect(featuredIn('https://dev.to/_er2es_/is-this-the-same-customer-explainable-record-linkage-inside-postgresql-coming-to-fuzzphony-11-4cl8')?.issue).toBe(1039);
     expect(featuredIn('https://dev.to/_er2es_/search-inside-postgresql-built-with-an-agent-fuzzphony-at-the-end-of-2026-4de6')?.issue).toBe(1041);
+    expect(featuredIn('https://dev.to/_er2es_/slimfony-a-small-php-84-core-for-frankenphp-worker-mode-with-its-benchmarks-and-its-limits-1dbe')?.issue).toBe(1038);
     expect(featuredIn('https://dev.to/x/other')).toBeNull();
   });
 });
