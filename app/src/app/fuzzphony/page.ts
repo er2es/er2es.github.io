@@ -6,7 +6,7 @@ import { ThemeSwitch } from '../core/theme-switch';
 import { FuzzDemo } from './demo';
 import { FuzzLinkage } from './linkage';
 
-export const FZ_VERSION = '1.2.0';
+export const FZ_VERSION = '1.2.3';
 const REPO = 'https://github.com/er2es/fuzzphony';
 const DOCS = `${REPO}/blob/main/docs`;
 const URL = `${SITE_URL}/fuzzphony/`;
@@ -182,7 +182,7 @@ cd fuzzphony/demo
     .fz-skip:focus { top: 1rem; z-index: 2; }
     .fz-bar { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; padding-top: 1.25rem; padding-bottom: 1.25rem; border-bottom: 2px solid var(--ink); font: 600 .8125rem/1.4 var(--font); letter-spacing: .12em; text-transform: uppercase; }
     .fz-brand { margin: 0; } .fz-brand span { margin-left: .75rem; color: var(--ink-2); }
-    .fz-bar nav { display: flex; gap: 1.5rem; margin-left: auto; }
+    .fz-bar nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; margin-left: auto; }
     .fz-bar nav a { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; padding: .75rem 0; } .fz-bar nav a:hover { text-decoration: underline; background: none; color: inherit; }
     .fz-hero { position: relative; display: grid; grid-template-columns: 3rem minmax(0, 38rem) minmax(0, 17rem); column-gap: 2.5rem; align-items: end; padding-top: clamp(3rem, 8vw, 6rem); padding-bottom: clamp(3rem, 8vw, 6rem); }
     .fz-hl { grid-column: 1 / 3; }
@@ -220,7 +220,7 @@ cd fuzzphony/demo
     .fz-link { display: grid; align-content: center; justify-items: center; gap: .25rem; font-size: .6875rem !important; text-transform: uppercase; letter-spacing: .08em; } .fz-link::before { content: ''; width: 2.25rem; height: 2px; background: var(--red); order: 1; } .fz-link span:last-child { order: 2; }
     .fz-foot { padding-top: 3rem; padding-bottom: 4rem; border-top: 2px solid var(--ink); color: var(--ink-2); font-size: 1rem; } .fz-foot p { margin: .25rem 0; }
     @media (max-width: 62rem) { .fz-hero { grid-template-columns: 1fr; } .fz-hl { grid-column: 1; } .fz-facts { margin-top: 1.5rem; } .fz-sec { grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: 1rem; } .fz-note { grid-column: 2; margin-top: 1.5rem; } }
-    @media (max-width: 40rem) { .fz-sec { grid-template-columns: minmax(0, 1fr); padding-top: 2.5rem; padding-bottom: 2.5rem; } .fz-n { display: none; } .fz-note { grid-column: 1; } .fz-side { grid-template-columns: 1fr; } .fz-link::before { width: 2px; height: 1.25rem; } .fz-bar nav { gap: 1rem; } }
+    @media (max-width: 40rem) { .fz-sec { grid-template-columns: minmax(0, 1fr); padding-top: 2.5rem; padding-bottom: 2.5rem; } .fz-n { display: none; } .fz-note { grid-column: 1; } .fz-side { grid-template-columns: 1fr; } .fz-link::before { width: 2px; height: 1.25rem; } .fz-bar nav { gap: 0 1rem; margin-left: 0; } }
   `],
 })
 export class FuzzphonyPage {
