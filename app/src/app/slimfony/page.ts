@@ -3,11 +3,11 @@ import { Component, ViewEncapsulation, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { SITE_URL } from '../content/model';
 import { ThemeSwitch } from '../core/theme-switch';
-import { GUARD_US, NOT_FOUND, SCENARIOS, fmt, share } from './chain';
+import { GUARD_US, NOT_FOUND, SCENARIOS, SHIFTS, fmt, share } from './chain';
 import { SlimHero } from './hero';
 import { SlimRack } from './rack';
 
-export const SL_VERSION = '1.0.5';
+export const SL_VERSION = '2.0.0';
 const CORE = 'https://github.com/slimfony/core';
 const DEMO = 'https://github.com/slimfony/demo';
 const URL = `${SITE_URL}/slimfony/`;
@@ -65,9 +65,9 @@ const PKG_D = 'M12 2.5l8.5 4.5v10L12 21.5 3.5 17V7z M3.5 7L12 11.5 20.5 7 M12 11
           <li>Services are reset after every request. If a reset fails, the worker stops instead of serving with leftover state.</li>
         </ul>
         <dl class="sl-spec">
-          <div><dt>PHP</dt><dd>8.4 and 8.5, both in CI</dd></div>
-          <div><dt>Symfony components</dt><dd><code>^8.1</code>: http-foundation, routing, dependency-injection</dd></div>
-          <div><dt>Database</dt><dd>Doctrine DBAL <code>^4.5</code>. PostgreSQL is what the retries and failover are written and tested for</dd></div>
+          <div><dt>PHP</dt><dd>8.6, and no other version. CI runs it with the highest and the lowest dependencies that <code>composer.json</code> allows</dd></div>
+          <div><dt>Symfony components</dt><dd><code>^8.2</code>: http-foundation, routing, dependency-injection</dd></div>
+          <div><dt>Database</dt><dd>Doctrine DBAL <code>^4.6</code>. PostgreSQL is what the retries and failover are written and tested for</dd></div>
           <div><dt>Server</dt><dd>FrankenPHP, worker mode and classic mode</dd></div>
         </dl>
       </section>
@@ -102,11 +102,11 @@ const PKG_D = 'M12 2.5l8.5 4.5v10L12 21.5 3.5 17V7z M3.5 7L12 11.5 20.5 7 M12 11
           </tbody>
         </table>
         <ul class="sl-list">
-          <li>The goal is a p95 below 1 ms. The core's own work stays below 50 µs at p95. CI fails if any scenario's p95 exceeds 250 µs.</li>
+          <li>The goal is a p95 below 1 ms. The core's own work (routing, five middleware, controller, response) stays below 15 µs at p95, about seventy times below the goal. CI fails if any scenario's p95 exceeds 250 µs.</li>
           <li>With JWT authentication the default costs the same as no authentication: a token that verified is remembered for 30 seconds.</li>
-          <li>Verifying the signature on every request (<code>cacheSeconds: 0</code>) makes the whole request take 137 µs (EdDSA), 151 µs (RS256) or 222 µs (ES256) at p95. The signature check is the cost, not the core.</li>
+          <li>Verifying the signature on every request (<code>cacheSeconds: 0</code>) makes the whole request take 57 µs (RS256), 60 µs (EdDSA) or 95 µs (ES256) at p95. The signature check is the cost, not the core.</li>
         </ul>
-        <ol class="sl-fn"><li><sup>1</sup> Linux CI runner, PHP 8.4, opcache and JIT on, 30,000 requests per scenario. It excludes HTTP parsing and the network. The CI guard sits at 250 µs, ten times the usual result. Performance figures are not a promise (<code>STABILITY.md</code>).</li></ol>
+        <ol class="sl-fn"><li><sup>1</sup> Linux CI runner, PHP 8.6, Symfony 8.2, opcache and JIT on, 30,000 requests per scenario. It excludes HTTP parsing and the network. Runner hardware varies, which is why the CI guard sits at 250 µs, far above the usual result. Performance figures are not a promise (<code>STABILITY.md</code>).</li></ol>
       </section>
 
       <section class="sl-sec sl-wrap" aria-labelledby="sl-m-h">
@@ -126,7 +126,26 @@ const PKG_D = 'M12 2.5l8.5 4.5v10L12 21.5 3.5 17V7z M3.5 7L12 11.5 20.5 7 M12 11
             <tr><th scope="row">A route without <code>_public</code></th><td>Needs a verified token (deny by default)</td><td class="sl-gcol"></td></tr>
           </tbody>
         </table>
-        <p class="sl-side">A PHP version is dropped in a minor release at its end of life, announced one minor ahead.</p>
+        <p class="sl-side">Raising a minimum (a newer PHP, a new major or minor of a dependency) is a new major version, with the reasons in the changelog and what to do in <code>UPGRADE.md</code>.</p>
+      </section>
+
+      <section class="sl-sec sl-wrap" aria-labelledby="sl-s-h">
+        <h2 id="sl-s-h"><span>Table 5</span> What PHP 8.6 and Symfony 8.2 changed</h2>
+        <p class="sl-lead">The last 1.x release on PHP 8.4 with Symfony 8.1, the same code on PHP 8.6 with Symfony 8.2, then version 2.0 on PHP 8.6. One machine (Linux containers on a development PC, 4 CPUs), opcache and JIT on, the median of three runs; p50 / p95 in microseconds.</p>
+        <table class="sl-tbl sl-n sl-s">
+          <caption class="sr-only">Latency by version of PHP, Symfony and the core, p50 and p95 in microseconds</caption>
+          <thead><tr><th scope="col">Scenario</th><th scope="col">PHP 8.4, Symfony 8.1</th><th scope="col">PHP 8.6, Symfony 8.2</th><th scope="col">Core 2.0, PHP 8.6</th><th scope="col">Speed-up (p50)</th></tr></thead>
+          <tbody>
+            @for (r of shifts; track r.label) {
+              <tr><th scope="row">{{ r.label }}</th><td>{{ r.before }}</td><td>{{ r.php }}</td><td><b>{{ r.v2 }}</b></td><td>{{ r.speedup }}</td></tr>
+            }
+          </tbody>
+        </table>
+        <ul class="sl-list">
+          <li>A typical request is about 1.5 times faster. Most of that comes from PHP 8.6 and Symfony 8.2 (about 1.35 times); the rest is the optimisation of the hot path in version 2.0.</li>
+          <li>The requests that verify a signature on every call gain less, because OpenSSL dominates them.</li>
+          <li>Without opcache (the CLI default) the same scenarios are two to three times slower. These figures are the overhead of <code>Kernel::handle()</code> on one machine, not a promise.</li>
+        </ul>
       </section>
 
       <section class="sl-sec sl-wrap" aria-labelledby="sl-a-h">
@@ -150,7 +169,7 @@ const PKG_D = 'M12 2.5l8.5 4.5v10L12 21.5 3.5 17V7z M3.5 7L12 11.5 20.5 7 M12 11
 
       <section class="sl-sec sl-wrap" aria-labelledby="sl-r-h">
         <h2 id="sl-r-h"><span>§ 7</span> A demo service you can run</h2>
-        <p class="sl-lead"><a href="${DEMO}" target="_blank" rel="noopener noreferrer">slimfony/demo<span class="sr-only"> (new tab)</span></a> is a complete service on the core: PHP 8.4 on FrankenPHP in worker mode, PostgreSQL behind PgBouncer, NATS JetStream, Prometheus and Grafana. It needs about 3 GB of memory for Docker. This starts everything:</p>
+        <p class="sl-lead"><a href="${DEMO}" target="_blank" rel="noopener noreferrer">slimfony/demo<span class="sr-only"> (new tab)</span></a> is a complete service on the core: FrankenPHP in worker mode (PHP 8.4, on core 1.0 for now), PostgreSQL behind PgBouncer, NATS JetStream, Prometheus and Grafana. It needs about 3 GB of memory for Docker. This starts everything:</p>
         <pre class="sl-code"><code>docker compose up -d --build --wait</code></pre>
         <p>The case is a bank sending account statements as ZIP files of ISO 20022 CAMT.053 XML. The service takes thousands in at once and books every statement all or nothing, with importers that run into deadlocks and retry, and chaos switches that kill an importer or cut the database connections in the middle of a batch.</p>
         <ul class="sl-nums" aria-label="Measured end to end with k6, each against its baseline">
@@ -158,13 +177,13 @@ const PKG_D = 'M12 2.5l8.5 4.5v10L12 21.5 3.5 17V7z M3.5 7L12 11.5 20.5 7 M12 11
           <li><b>12,400</b><span>requests per second for a verified token and a database read, with 16 PHP workers. Baseline: about 6,500 with 4 workers.</span></li>
           <li><b>11.5 s</b><span>for 1,000 ZIPs (10,000 statements) with eight importers. Baseline: about 35 ms per ZIP with one importer.</span></li>
         </ul>
-        <p class="sl-side">One laptop-class machine (i5-14400, everything in Docker, k6 on the same host): read the ratios, not the absolute numbers. Method and every run are in <a href="${DEMO}/tree/main/benchmarks" target="_blank" rel="noopener noreferrer">benchmarks/<span class="sr-only"> (new tab)</span></a>. A smaller starter template without the demo's domain is planned.</p>
+        <p class="sl-side">One laptop-class machine (i5-14400, everything in Docker, k6 on the same host): read the ratios, not the absolute numbers. Method and every run are in <a href="${DEMO}/tree/main/benchmarks" target="_blank" rel="noopener noreferrer">benchmarks/<span class="sr-only"> (new tab)</span></a>. The demo has not moved to core 2.0 yet, so these figures were measured on core 1.0. A smaller starter template without the demo's domain is planned.</p>
       </section>
 
       <section class="sl-sec sl-wrap" aria-labelledby="sl-o-h">
         <h2 id="sl-o-h"><span>§ 8</span> Install, versions and stability</h2>
         <pre class="sl-code"><code>composer require slimfony/core</code></pre>
-        <p>Semantic Versioning covers the <code>&#64;api</code> classes and the contracts that are not classes: the metrics the core creates, the fields of a log line, the shape of an error response, the request attributes and route defaults, the environment variables and the <code>warmup</code> command. A breaking change to them is a new major version. <a href="${CORE}/blob/main/STABILITY.md" target="_blank" rel="noopener noreferrer">STABILITY.md<span class="sr-only"> (new tab)</span></a> lists what is and is not covered. The guide has a chapter each on production, the database, metrics and health, authentication, consumers and jobs, reliable processing, failure behaviour, sizing and the pitfalls of worker mode: <a href="${CORE}/tree/main/guide" target="_blank" rel="noopener noreferrer">guide/<span class="sr-only"> (new tab)</span></a>.</p>
+        <p>Semantic Versioning covers the <code>&#64;api</code> classes and the contracts that are not classes: the metrics the core creates, the fields of a log line, the shape of an error response, the request attributes and route defaults, the environment variables and the <code>warmup</code> command. A breaking change to them is a new major version. <a href="${CORE}/blob/main/STABILITY.md" target="_blank" rel="noopener noreferrer">STABILITY.md<span class="sr-only"> (new tab)</span></a> lists what is and is not covered. <a href="${CORE}/blob/main/UPGRADE.md" target="_blank" rel="noopener noreferrer">UPGRADE.md<span class="sr-only"> (new tab)</span></a> says what each version asks of your code: version 2.0 needs PHP 8.6. The guide has a chapter each on production, the database, metrics and health, authentication, consumers and jobs, reliable processing, failure behaviour, sizing and the pitfalls of worker mode: <a href="${CORE}/tree/main/guide" target="_blank" rel="noopener noreferrer">guide/<span class="sr-only"> (new tab)</span></a>.</p>
       </section>
     </main>
 
@@ -221,7 +240,7 @@ const PKG_D = 'M12 2.5l8.5 4.5v10L12 21.5 3.5 17V7z M3.5 7L12 11.5 20.5 7 M12 11
     .sl-n td { font: 400 .9375rem/1.5 var(--mono); white-space: nowrap; } .sl-n td.sl-gcol { white-space: normal; }
     .sl-hot td:nth-child(3) { font-weight: 700; }
     .sl-gcol { width: 9rem; } .sl-tbl thead th.sl-nc { text-transform: none; } .sl-gcol i { display: block; height: .75rem; width: calc(var(--w, 0) * 100%); min-width: 2px; background: var(--signal); }
-    @media (max-width: 44rem) { .sl-gcol { display: none; } .sl-n td { padding-right: .4rem; } }
+    @media (max-width: 44rem) { .sl-s td { white-space: normal; font-size: .8125rem; } .sl-s th, .sl-s td { padding-right: .3rem; } .sl-gcol { display: none; } .sl-n td { padding-right: .4rem; } }
     .sl-gauge { display: flex; height: .9rem; border: 1.5px solid var(--ink); } .sl-gauge i { flex: var(--a); background: var(--panel); } .sl-gauge u { flex: var(--b); text-decoration: none; background: repeating-linear-gradient(135deg, var(--ink) 0 1.5px, transparent 1.5px 6px); }
     .sl-list { padding-left: 1.25rem; } .sl-list li { margin: .45rem 0; } .sl-list li::marker { color: var(--ink); }
     .sl-fn { margin: 0; padding: 0; list-style: none; font-size: .8125rem; color: var(--ink-2); } app-slimfony sup { font: 700 .7em/1 var(--mono); }
@@ -235,6 +254,7 @@ const PKG_D = 'M12 2.5l8.5 4.5v10L12 21.5 3.5 17V7z M3.5 7L12 11.5 20.5 7 M12 11
 })
 export class SlimfonyPage {
   protected readonly version = SL_VERSION;
+  protected readonly shifts = SHIFTS;
   protected readonly scenarios = SCENARIOS;
   protected readonly notFound = NOT_FOUND;
   protected readonly fmt = fmt;

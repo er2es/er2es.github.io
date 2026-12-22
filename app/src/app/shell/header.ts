@@ -13,7 +13,7 @@ import { MONOGRAM, MONOGRAM_EN } from './monogram';import { SectionIcon } from '
     <div class="edge" aria-hidden="true"></div>
     <header class="bar glass">
       <a class="brand" [attr.href]="home()" (click)="top($event)">
-        <span class="avatar-slot" aria-hidden="true"><svg class="sz" [attr.viewBox]="mono().box" focusable="false"><path [attr.d]="mono().d" /></svg><img class="fill" alt="" decoding="async"></span>
+        <span class="avatar-slot" aria-hidden="true"><svg class="sz" [attr.viewBox]="mono().box" focusable="false"><path [attr.d]="mono().d" /></svg><canvas class="fill" aria-hidden="true"></canvas></span>
         <span class="mark">{{ c().hero.name }}</span>
       </a>
       <nav class="links" [attr.aria-label]="c().ui.navLabel" [attr.data-dir]="dir()" (pointerover)="over($event)" (pointermove)="pull($event)" (pointerleave)="out()">

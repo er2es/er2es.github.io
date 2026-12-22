@@ -672,7 +672,10 @@ test.describe('the portrait hands over to the header', () => {
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect.poll(() => page.locator('app-header .mark').evaluate((e) => getComputedStyle(e).maskImage)).toContain('0%, rgba(0, 0, 0, 0) 0%');
     await page.evaluate(() => window.scrollTo(0, 700));
-    expect(await page.locator('.avatar-slot .fill').evaluate((e) => (e as HTMLImageElement).src)).toContain('/img/portrait'); // the photo the hero already has
+    // the photo the hero already has, painted from it (not downloaded again)
+    await expect.poll(() => page.locator('.avatar-slot canvas.fill').evaluate((e) => (e as HTMLCanvasElement).dataset['src'])).toContain('/img/portrait');
+    // and it is the whole photo, not a corner of it: the person in the middle is darker than the wall at the top
+    expect(await page.locator('.avatar-slot canvas.fill').evaluate((e) => { const c = e as HTMLCanvasElement; const g = c.getContext('2d')!; return g.getImageData(c.width / 2, c.height / 2, 1, 1).data[0]! < g.getImageData(c.width / 2, c.height / 4, 1, 1).data[0]! - 60; })).toBe(true);
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(page.locator('.portrait')).not.toHaveClass(/docked/);
     expect(await progress(page)).toEqual([0, 0]);
@@ -1389,7 +1392,7 @@ test('on a wide screen Up and Down step from the open role card to the next one,
   await rows.nth(1).locator('summary').scrollIntoViewIfNeeded();
   await rows.nth(1).locator('summary').click();
   await expect(rows.nth(1).locator('details')).toHaveAttribute('open', '');
-  await expect(rows.nth(1).locator('.keys')).toBeVisible(); // the hint that Up and Down step between the entries
+  await expect(rows.nth(1).locator('.shut')).toBeVisible(); // the round X, as on a project tile
   await page.keyboard.press('ArrowDown');
   await expect(rows.nth(2).locator('details')).toHaveAttribute('open', '');
   await expect(rows.nth(1).locator('details')).not.toHaveAttribute('open', ''); // one at a time
@@ -1420,18 +1423,17 @@ test('an open role card or project tile comes to the middle of the screen', asyn
   await expect.poll(() => middle('#projects .card.float'), { timeout: 4000 }).toBeLessThan(30);
 });
 
-test('the small keys of an open role card step and close it by a click too', async ({ page }) => {
+test('the round X of an open role card puts it away, and a closed one has none', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await ready(page, '/hu/');
   const rows = page.locator('#experience .row');
   await rows.nth(1).locator('summary').scrollIntoViewIfNeeded();
+  await expect(rows.nth(1).locator('.shut')).toBeHidden();
   await rows.nth(1).locator('summary').click();
-  await rows.nth(1).locator('.key.down').click();
-  await expect(rows.nth(2).locator('details')).toHaveAttribute('open', '');
-  await rows.nth(2).locator('.key.up').click();
   await expect(rows.nth(1).locator('details')).toHaveAttribute('open', '');
-  await rows.nth(1).locator('.key.esc').click();
+  await rows.nth(1).locator('.shut').click();
   await expect(page.locator('#experience details[open]')).toHaveCount(0);
+  await expect(page.locator('#experience .key')).toHaveCount(0); // the small keys are gone
 });
 
 test('on a wide screen an open project tile is put away by Escape and by its round X', async ({ page }) => {
@@ -1761,26 +1763,26 @@ test.describe('the Slimfony page', () => {
   test('the chart shows the measured figures and follows the keyboard', async ({ page }) => {
     await page.goto('/slimfony/');
     const num = page.locator('.sl-big b');
-    await expect(num).toHaveText('44.3'); // authenticated, token remembered
+    await expect(num).toHaveText('12.9'); // authenticated, token remembered
     const every = page.getByLabel('Verify the JWT signature on every request');
     await expect(every).toBeDisabled();
     // the page is a lazy chunk that hydrates a moment after the first paint: the first key press is retried until it takes
     await expect(async () => {
       await page.getByRole('button', { name: 'JWT EdDSA' }).focus();
       await page.keyboard.press('Enter');
-      await expect(num).toHaveText('46.9', { timeout: 800 });
+      await expect(num).toHaveText('12.6', { timeout: 800 });
     }).toPass();
     await every.focus();
     await page.keyboard.press('Space');
-    await expect(num).toHaveText('136.8');
+    await expect(num).toHaveText('60.3');
     await page.getByRole('button', { name: 'JWT RS256' }).click();
-    await expect(num).toHaveText('151.1');
+    await expect(num).toHaveText('57.2');
     await page.getByRole('button', { name: 'JWT ES256' }).click();
-    await expect(num).toHaveText('222.4');
+    await expect(num).toHaveText('95.4');
     await page.getByRole('button', { name: 'public route' }).click();
-    await expect(num).toHaveText('40.3');
+    await expect(num).toHaveText('11.5');
     await expect(every).toBeDisabled();
-    await expect(page.locator('.sl-fig')).toHaveAttribute('aria-label', /40\.3 microseconds/);
+    await expect(page.locator('.sl-fig')).toHaveAttribute('aria-label', /11\.5 microseconds/);
   });
 
   test('is reached from the project tile of the CV', async ({ page }) => {
@@ -1902,6 +1904,17 @@ test('the Fuzzphony project card links the PHP Magazine article, in a new tab', 
 });
 
 for (const path of ['/fuzzphony/', '/slimfony/']) {
+  test(`${path} keeps the whole top bar, theme switch included, inside a 360 px screen`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto(path);
+    const box = await page.getByRole('switch', { name: /Dark/ }).boundingBox();
+    expect(box && box.x + box.width).toBeLessThanOrEqual(360);
+    for (const a of await page.locator('header nav a').all()) {
+      const b = await a.boundingBox();
+      expect(b && b.x + b.width).toBeLessThanOrEqual(360);
+    }
+  });
+
   test(`${path} starts in the theme of the system and has a switch in the top bar that keeps its choice`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto(path);
