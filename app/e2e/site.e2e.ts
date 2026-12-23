@@ -1,25 +1,13 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type Page, type Response } from '@playwright/test';
 import { EXTRA } from '../src/app/content/extra';
+import { ARTICLES, cardTopics, formatDate, minutesLabel, topicLabel } from '../src/app/content/research';
 
 const EMAIL = 'szabo.jozsef.acc@gmail.com';
 const PAGES = [
   { url: '/', lang: 'en', name: 'József Szabó' },
   { url: '/hu/', lang: 'hu', name: 'Szabó József' },
 ];
-
-/** What the dev.to API answers, as the page sees it: `n` articles, the newest first, with tags that map onto the filter. */
-const devtoList = (n: number) => Array.from({ length: n }, (_, i) => ({
-  url: `https://dev.to/x/article-${i}`, title: `Article ${i}`, description: i % 2 ? 'about Symfony' : '', published_at: `2026-11-${String(28 - i).padStart(2, '0')}T08:00:00Z`,
-  reading_time_minutes: 3 + i, tag_list: i % 3 === 0 ? ['testing'] : ['php'],
-}));
-const answerDevto = (where: Page | BrowserContext, body: unknown, status = 200, delay = 0) =>
-  where.route(/^https:\/\/dev\.to\/api\/articles/, async (route) => {
-    if (delay) await new Promise((r) => setTimeout(r, delay));
-    await route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
-  });
-// the tests never ask the real dev.to: the page gets a small list (single tests answer otherwise)
-test.beforeEach(async ({ context }) => { await answerDevto(context, devtoList(3)); });
 
 const ready = async (page: Page, url: string) => {
   await page.goto(url);
@@ -916,7 +904,48 @@ test.describe('review fixes', () => {
     expect(links[2]).toMatch(/\/blob\/main\/LICENSE-CONTENT\.md$/); // the texts and photographs have their own licence
   });
 
-  test.describe('research articles from the dev.to API', () => {
+for (const path of ['/', '/hu/', '/fuzzphony/', '/slimfony/']) {
+  test(`${path} sends no request to anybody else, not even when it is read to the end`, async ({ page, baseURL }) => {
+    const asked: string[] = [];
+    page.on('request', (r) => { if (/^https?:/.test(r.url())) asked.push(r.url()); });
+    await ready(page, path);
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < height; y += 700) await page.evaluate((to) => { scrollTo({ top: to, behavior: 'instant' }); }, y);
+    await page.waitForLoadState('networkidle');
+    expect(asked.length).toBeGreaterThan(0);
+    expect(asked.filter((u) => new URL(u).origin !== new URL(baseURL!).origin)).toEqual([]);
+  });
+}
+
+for (const path of ['/fuzzphony/', '/slimfony/']) {
+  test(`${path} has a top bar of the same height before and after the font has arrived, so the page does not jump`, async ({ page, context }) => {
+    const plain = await context.newPage();
+    await plain.route(/\.woff2$/, (r) => r.abort()); // the fallback font stays
+    await ready(page, path);
+    await ready(plain, path);
+    const height = (p: Page) => p.locator('header').evaluate((e) => Math.round(e.getBoundingClientRect().height));
+    for (const width of [320, 360, 375, 390, 412, 430, 520, 600, 648, 656, 700, 768]) {
+      for (const p of [page, plain]) await p.setViewportSize({ width, height: 800 });
+      expect(Math.abs((await height(page)) - (await height(plain))), `${width} px`).toBeLessThanOrEqual(2);
+    }
+  });
+}
+
+test('a project page does not download the code of the CV', async ({ page }) => {
+  const withHero = async (path: string) => {
+    const scripts: Promise<string>[] = [];
+    const keep = (r: Response) => { if (/\.js$/.test(new URL(r.url()).pathname)) scripts.push(r.text()); };
+    page.on('response', keep);
+    await ready(page, path);
+    page.off('response', keep);
+    return (await Promise.all(scripts)).filter((code) => code.includes('app-hero')).length;
+  };
+  expect(await withHero('/fuzzphony/')).toBe(0);
+  expect(await withHero('/slimfony/')).toBe(0);
+  expect(await withHero('/')).toBe(1); // the CV's own chunk: the search above looks for the right thing
+});
+
+  test.describe('research articles, as the build fetched them', () => {
   const block = (page: Page) => page.locator('#about-research');
   const open = async (page: Page, url = '/hu/') => {
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -924,65 +953,41 @@ test.describe('review fixes', () => {
     await block(page).scrollIntoViewIfNeeded();
   };
 
-  test('keeps the list in place while the new one is being fetched, then shows the articles of the answer, newest first, with date and reading time', async ({ page }) => {
-    await answerDevto(page, devtoList(3), 200, 700);
+  test('shows the newest ones first, with date and reading time', async ({ page }) => {
     await open(page);
-    await expect(block(page).locator('ul.cards')).toHaveAttribute('aria-busy', 'true');
-    expect(await block(page).locator('.art').count()).toBe(8); // the build-time list has not gone anywhere
-    await expect(block(page).locator('ul.cards')).toHaveAttribute('aria-busy', 'false');
-    await expect(block(page).locator('.art')).toHaveCount(3);
-    const titles = await block(page).locator('.art .t').allTextContents();
-    expect(titles.map((t) => t.trim().slice(0, 9))).toEqual(['Article 0', 'Article 1', 'Article 2']);
-    await expect(block(page).locator('.art').first().locator('time')).toHaveText('2026. 11. 28.');
-    await expect(block(page).locator('.art').first()).toContainText('3 perc');
-  });
-
-  test('keeps the list from the build when the API does not answer well', async ({ page }) => {
-    await answerDevto(page, { message: 'no' }, 503);
-    await open(page);
-    await expect(block(page).locator('.notice')).toBeVisible(); // the answer is in, and it was no good
-    await expect(block(page).locator('.art')).toHaveCount(8); // the build-time list, not the three of the stub
-  });
-  test('says so, with a way to dev.to itself and a retry, when the API does not answer; and gives up after a while', async ({ page }) => {
-    let calls = 0;
-    await page.route(/^https:\/\/dev\.to\/api\/articles/, async (route) => {
-      calls++;
-      if (calls === 1) await route.fulfill({ status: 503, body: 'no' });
-      else await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(devtoList(3)) });
-    });
-    await open(page);
-    const notice = block(page).locator('.notice');
-    await expect(notice).toBeVisible();
-    await expect(notice).toContainText('A dev.to most nem érhető el');
-    await expect(notice.locator('svg.broken')).toBeVisible();
-    await expect(notice.getByRole('link')).toHaveAttribute('href', 'https://dev.to/_er2es_');
-    expect(await block(page).locator('.art').count()).toBeGreaterThan(3); // the last known list is there meanwhile
-    await notice.getByRole('button').click(); // try again: this time it answers
-    await expect(notice).toHaveCount(0);
-    await expect(block(page).locator('.art')).toHaveCount(3);
+    const cards = block(page).locator('.art');
+    await expect(cards).toHaveCount(8);
+    for (const [i, a] of ARTICLES.slice(0, 8).entries()) {
+      await expect(cards.nth(i)).toHaveAttribute('href', a.url);
+      await expect(cards.nth(i).locator('.t')).toContainText(a.title);
+      await expect(cards.nth(i).locator('time')).toHaveText(formatDate(a.date, 'hu'));
+      await expect(cards.nth(i)).toContainText(minutesLabel(a.minutes, 'hu'));
+    }
   });
 
   test('has a filter of the four topics, with "All", and shows more only on request, centred', async ({ page }) => {
-    await answerDevto(page, devtoList(10));
     await open(page);
     await expect(block(page).locator('.art')).toHaveCount(8);
-    const more = block(page).getByRole('button', { name: /Még 2 cikk/});
+    const more = block(page).getByRole('button', { name: `Még ${ARTICLES.length - 8} cikk` });
     await expect(more).toBeVisible();
     const [bx, bw] = (await more.evaluate((e) => { const r = e.getBoundingClientRect(); return [r.x, r.width]; })) as [number, number];
     const [cx, cw] = (await block(page).locator('ul.cards').evaluate((e) => { const r = e.getBoundingClientRect(); return [r.x, r.width]; })) as [number, number];
     expect(Math.abs(bx + bw / 2 - (cx + cw / 2))).toBeLessThan(2); // in the middle of the cards
     await more.click();
-    await expect(block(page).locator('.art')).toHaveCount(10);
+    await expect(block(page).locator('.art')).toHaveCount(ARTICLES.length);
     await expect(more).toHaveCount(0);
     const chips = block(page).locator('.topics .topic');
     await expect(chips.first()).toContainText('Mind');
     await expect(chips.first()).toHaveAttribute('aria-pressed', 'true');
     const names = (await chips.allTextContents()).map((t) => t.replace(/\s*\(\d+\)$/, '').trim());
     expect(names.every((n) => ['Mind', 'Symfony', 'PostgreSQL', 'QA', 'Angular'].includes(n))).toBe(true);
-    await chips.filter({ hasText: 'QA' }).click(); // the articles tagged "testing"
-    await expect(block(page).locator('.art')).toHaveCount(4);
+    await chips.filter({ hasText: 'QA' }).click();
+    await expect(chips.filter({ hasText: 'QA' })).toHaveAttribute('aria-pressed', 'true');
+    const qa = ARTICLES.filter((a) => a.topics.includes('qa')).map((a) => a.url);
+    await expect.poll(() => block(page).locator('.art').evaluateAll((els) => els.map((e) => e.getAttribute('href')))).toEqual(qa.slice(0, 8));
     await chips.filter({ hasText: 'QA' }).click(); // again: the filter goes away
-    await expect(block(page).locator('.art')).toHaveCount(10);
+    await expect(chips.first()).toHaveAttribute('aria-pressed', 'true');
+    await expect(block(page).locator('.art').first()).toHaveAttribute('href', ARTICLES[0]!.url);
   });
 });
 
@@ -999,19 +1004,17 @@ test('a menu item pressed again after a language switch writes its address again
 });
 
 test('research cards on a phone: the three newest and a "more" button for the rest, and PHP is a pill only where nothing else is', async ({ page }) => {
-  await answerDevto(page, devtoList(10));
   await page.setViewportSize({ width: 390, height: 800 });
   await ready(page, '/hu/');
   const block = page.locator('#about-research');
   await block.scrollIntoViewIfNeeded();
-  await expect(block.locator('.art .t').first()).toContainText('Article 0'); // the answer of the API is in
   await expect(block.locator('.art:visible')).toHaveCount(3);
-  const more = block.getByRole('button', { name: /Még 7 cikk/ }); // ten articles, three of them shown
+  const more = block.getByRole('button', { name: `Még ${ARTICLES.length - 3} cikk` });
   await expect(more).toBeVisible();
-  const pills = await block.locator('.art:visible').first().locator('.pills span').allTextContents();
-  expect(pills).toEqual(['QA']); // "testing" and "php": the PHP pill is left out where another topic says what it is about
   await more.click();
-  await expect(block.locator('.art:visible')).toHaveCount(10); // "more" shows all of them
+  await expect(block.locator('.art:visible')).toHaveCount(ARTICLES.length); // "more" shows all of them
+  const pills = await block.locator('.art').evaluateAll((els) => els.map((e) => [...e.querySelectorAll('.pills span')].map((s) => s.textContent)));
+  expect(pills).toEqual(ARTICLES.map((a) => cardTopics(a).map((id) => topicLabel(id, 'hu'))));
   await expect(block.locator('.more-articles')).toBeHidden();
 });
 
@@ -1894,7 +1897,6 @@ test.describe('the Fuzzphony page', () => {
 });
 
 test('an article that the Symfony weekly linked carries a mark with a link to the issue', async ({ page }) => {
-  await answerDevto(page, { message: 'no' }, 503); // the list from the build stays
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
   await page.locator('#about-research').scrollIntoViewIfNeeded();

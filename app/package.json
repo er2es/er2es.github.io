@@ -1,6 +1,6 @@
 {
   "name": "cv",
-  "version": "2.6.4",
+  "version": "2.7.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve --port 4200",
@@ -17,7 +17,6 @@
     "card": "node scripts/social-card.mjs",
     "e2e": "playwright test -c e2e/playwright.config.ts",
     "check:privacy": "node scripts/verify-privacy.mjs",
-    "check:docs": "node scripts/check-docs.mjs",
     "lighthouse": "node scripts/lighthouse-gate.mjs",
     "verify": "node scripts/verify.mjs"
   },

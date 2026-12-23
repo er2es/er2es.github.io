@@ -220,7 +220,9 @@ cd fuzzphony/demo
     .fz-link { display: grid; align-content: center; justify-items: center; gap: .25rem; font-size: .6875rem !important; text-transform: uppercase; letter-spacing: .08em; } .fz-link::before { content: ''; width: 2.25rem; height: 2px; background: var(--red); order: 1; } .fz-link span:last-child { order: 2; }
     .fz-foot { padding-top: 3rem; padding-bottom: 4rem; border-top: 2px solid var(--ink); color: var(--ink-2); font-size: 1rem; } .fz-foot p { margin: .25rem 0; }
     @media (max-width: 62rem) { .fz-hero { grid-template-columns: 1fr; } .fz-hl { grid-column: 1; } .fz-facts { margin-top: 1.5rem; } .fz-sec { grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: 1rem; } .fz-note { grid-column: 2; margin-top: 1.5rem; } }
-    @media (max-width: 40rem) { .fz-sec { grid-template-columns: minmax(0, 1fr); padding-top: 2.5rem; padding-bottom: 2.5rem; } .fz-n { display: none; } .fz-note { grid-column: 1; } .fz-side { grid-template-columns: 1fr; } .fz-link::before { width: 2px; height: 1.25rem; } .fz-bar nav { gap: 0 1rem; margin-left: 0; } }
+    @media (max-width: 40rem) { .fz-sec { grid-template-columns: minmax(0, 1fr); padding-top: 2.5rem; padding-bottom: 2.5rem; } .fz-n { display: none; } .fz-note { grid-column: 1; } .fz-side { grid-template-columns: 1fr; } .fz-link::before { width: 2px; height: 1.25rem; } }
+    /* one row for the name and the switch, one for the links, whatever the width of the font: the page must not jump when the font arrives */
+    @media (max-width: 42rem) { .fz-bar { position: relative; } .fz-bar nav { flex-basis: 100%; gap: 0 1rem; margin-left: 0; } .fz-bar app-theme-switch { position: absolute; top: .45rem; right: clamp(1rem, 4vw, 3rem); } }
   `],
 })
 export class FuzzphonyPage {

@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The list of articles is fetched while the site is built: articles.yml starts this when there is a new one (or by hand:
+  # `gh workflow run ci.yml`).
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,6 +16,7 @@ concurrency:
   # a run on main may be deploying: it is never cancelled half way (the deploy job has its own group as well)
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+# The actions are pinned to a commit (a tag can be moved); Dependabot raises the commit and the comment beside it.
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -21,15 +25,23 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: app/package-lock.json
 
       - run: npm ci
+
+      # Only for what goes out: a pull request is checked with the list in the repository. A release does not wait for dev.to (it
+      # goes out with that list, and articles.yml brings the newest one later); a run started for the articles has nothing to
+      # bring without an answer, so it stops here and the site stays as it is.
+      - name: Newest articles from dev.to
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: ${{ github.event_name == 'push' }}
+        run: for i in 1 2 3; do npm run articles && exit 0; sleep 20; done; exit 1
 
       - name: Types
         run: npm run typecheck
@@ -41,7 +53,7 @@ jobs:
         run: npm run test:coverage
 
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: app/coverage/cv/lcov.info
@@ -52,8 +64,8 @@ jobs:
       - name: Design rules (radii, durations, state colours)
         run: npm run check:design
 
-      - name: docs/ is built from these sources
-        run: npm run check:docs
+      - name: Build the site into docs/
+        run: npm run build
 
       - name: Install the browser for the end-to-end tests
         run: npx playwright install --with-deps chromium
@@ -61,24 +73,18 @@ jobs:
       - name: End-to-end and accessibility tests
         run: npm run e2e
 
-  # The site goes out only after every check above has passed, and only from main: these jobs need `verify`, and a
-  # pull request never runs them. GitHub Pages is set to deploy from Actions, so nothing else can publish docs/.
-  # The artifact is uploaded in a job of its own: GitHub's artifact listing can lag behind an upload by a moment, and a deploy
-  # that asks for it in the same breath found "0 artifacts" (and a re-run then found two). The next job starts later, and finds one.
-  pages:
-    needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/upload-pages-artifact@v5
+      # The very files that have just been tested are what is deployed, and only from main.
+      - name: Hand the site over to the deploy job
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: docs
 
+  # GitHub Pages is set to deploy from Actions, so nothing else can publish the site. A job of its own, because GitHub's artifact
+  # listing can lag behind an upload by a moment: a deploy in the same breath found "0 artifacts".
   deploy:
-    needs: pages
+    needs: verify
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -92,4 +98,4 @@ jobs:
       cancel-in-progress: false
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

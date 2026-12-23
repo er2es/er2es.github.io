@@ -1,8 +1,7 @@
 import { Component, DestroyRef, ElementRef, Injector, afterNextRender, afterRenderEffect, computed, inject, input, signal } from '@angular/core';
 import { EXTRA } from '../content/extra';
 import { Soft } from './soft';
-import { fetchArticles } from '../content/devto';
-import { ARTICLES, cardTopics, featuredIn, filterTopics, formatDate, minutesLabel, toArticles, topicLabel, type Article } from '../content/research';
+import { ARTICLES, cardTopics, featuredIn, filterTopics, formatDate, minutesLabel, topicLabel, type Article } from '../content/research';
 import { FILES, type SiteContent } from '../content/model';
 
 @Component({
@@ -31,25 +30,16 @@ import { FILES, type SiteContent } from '../content/model';
         <div id="about-research" class="research" role="group" [attr.aria-label]="c().about.research.heading" tabindex="-1">
           <p class="eyebrow mono" aria-hidden="true">research/dev.to</p>
           <p class="intro">{{ c().about.research.intro }}</p>
-          @if (topics().length) {
+          @if (topics.length) {
             <div class="topics" role="group" [attr.aria-label]="x().filterLabel">
               <i class="ind" aria-hidden="true"></i>
-              <button type="button" class="topic" [attr.aria-pressed]="topic() === null" (click)="pick(null)">{{ x().allArticles }} <small>({{ list().length }})</small></button>
-              @for (t of topics(); track t.id) {
+              <button type="button" class="topic" [attr.aria-pressed]="topic() === null" (click)="pick(null)">{{ x().allArticles }} <small>({{ list.length }})</small></button>
+              @for (t of topics; track t.id) {
                 <button type="button" class="topic" [attr.aria-pressed]="topic() === t.id" (click)="pick(t.id)">{{ label(t.id) }} <small>({{ t.count }})</small></button>
               }
             </div>
           }
-          <span class="sr-only" role="status">{{ loading() ? x().loadingArticles : '' }}</span>
-          @if (failed() && !loading()) {
-            <p class="notice">
-              <svg class="broken" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 7h2a5 5 0 0 1 0 10h-2m-6 0H7A5 5 0 0 1 7 7h2" /></svg>
-              <span>{{ x().articlesFailed }}</span>
-              <a class="link-action" href="https://dev.to/_er2es_" target="_blank" rel="noopener noreferrer">{{ x().articlesOnDevto }}<span class="sr-only"> {{ x().newTab }}</span></a>
-              <button type="button" class="chip retry" (click)="refresh()">{{ x().retry }}</button>
-            </p>
-          }
-          <ul class="cards" [class.open]="expanded()" [attr.aria-busy]="loading()">
+          <ul class="cards" [class.open]="expanded()">
             @for (a of shown(); track key(a); let i = $index) {
               <li animate.enter="art-in" [style.--d.ms]="delay(i)" [class.has-feat]="feat(a.url)">
                 <a class="art" [attr.href]="a.url" target="_blank" rel="noopener noreferrer">
@@ -117,10 +107,6 @@ import { FILES, type SiteContent } from '../content/model';
     .topic:active { scale: var(--press-scale); transition-duration: var(--dur-tap); transition-timing-function: var(--ease-out); }
     @media (pointer: coarse) { .topic { min-height: 44px; } }
     @media (prefers-reduced-motion: reduce) { .topic:active { scale: none; } }
-    .notice { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; margin: 1rem 0 0; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: var(--r-ctl); color: var(--fg-2); font-size: var(--t-footnote); }
-    .broken { flex: none; color: var(--fg-2); }
-    .notice .link-action { min-height: 44px; margin-inline: 0; }
-    .retry { border: 1px solid var(--ring); }
     .more-wrap { display: flex; justify-content: center; margin-top: 1.25rem; }
     .more-articles { gap: 0.4rem; border: 1px solid var(--ring); padding-inline: 1.25rem 1rem; background: var(--bg-2); }
     @media (hover: hover) and (prefers-reduced-motion: no-preference) { .more-articles:hover svg { animation: dip-more var(--dur-short) linear; } }
@@ -152,17 +138,13 @@ import { FILES, type SiteContent } from '../content/model';
 export class About {
   readonly c = input.required<SiteContent>();
   protected readonly file = FILES.about;
-  /** The articles shown: the list fetched at build time, until the browser has the one the API gives (a failed request leaves it as it is). */
-  protected readonly list = signal<readonly Article[]>(ARTICLES);
-  /** A request is on its way: the list that is there stays in place (it is nearly always the same one), and changes when the answer comes. */
-  protected readonly loading = signal(false);
-  /** The request failed or timed out: the list from the build is shown, with a notice and a way to the articles on dev.to itself. */
-  protected readonly failed = signal(false);
+  /** The articles, as the build fetched them (scripts/fetch-articles.mjs): the page itself asks nobody. */
+  protected readonly list: readonly Article[] = ARTICLES;
   /** The topic chosen as a filter (null: every article), and whether the older ones are shown too. */
   protected readonly topic = signal<string | null>(null);
   protected readonly expanded = signal(false);
-  protected readonly topics = computed(() => filterTopics(this.list()));
-  private readonly chosen = computed(() => this.list().filter((a) => this.topic() === null || a.topics.includes(this.topic()!)));
+  protected readonly topics = filterTopics(this.list);
+  private readonly chosen = computed(() => this.list.filter((a) => this.topic() === null || a.topics.includes(this.topic()!)));
   protected readonly shown = computed(() => (this.expanded() ? this.chosen() : this.chosen().slice(0, 8)));
   protected readonly rest = computed(() => this.chosen().length - this.shown().length);
   /** How many a phone does not show (it starts with three, the CSS hides the others) until "more" is pressed. */
@@ -262,11 +244,9 @@ export class About {
   }
 
   constructor() {
-    const host = this.host;
     const destroy = inject(DestroyRef);
     afterRenderEffect(() => {
       this.topic();
-      this.topics();
       this.c();
       this.tint();
     });
@@ -274,34 +254,7 @@ export class About {
       const onResize = (): void => this.tint();
       addEventListener('resize', onResize);
       destroy.onDestroy(() => removeEventListener('resize', onResize));
-      // once, when the block comes near the screen: nobody who does not scroll to it makes the request
-      const target = host.querySelector('#about-research');
-      if (!target || typeof IntersectionObserver === 'undefined') return;
-      const io = new IntersectionObserver((entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
-        void this.refresh();
-      }, { rootMargin: '300px 0px' });
-      io.observe(target);
-      destroy.onDestroy(() => io.disconnect());
     });
-  }
-
-  /** Asks the API, for at most eight seconds. */
-  protected async refresh(): Promise<void> {
-    this.loading.set(true);
-    this.failed.set(false);
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 8000);
-    try {
-      this.list.set(toArticles(await fetchArticles(fetch, ctl.signal)));
-      if (this.topic() !== null && !this.topics().some((t) => t.id === this.topic())) this.topic.set(null);
-    } catch {
-      this.failed.set(true); // no answer, a bad one, or none in time: the list from the build stays
-    } finally {
-      clearTimeout(timer);
-      this.loading.set(false);
-    }
   }
 
   protected pills = cardTopics;

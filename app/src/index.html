@@ -11,6 +11,10 @@
   <link rel="preload" href="/fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/source-sans-3-hu.woff2" as="font" type="font/woff2" crossorigin>
   <style>
+    /* here and not in the stylesheet, which arrives later: the first paint is already in the site’s font (or in the fallback of the same width), so the text does not move */
+    @font-face { font-family: 'Source Sans 3'; font-weight: 400 700; font-display: optional; src: url('/fonts/source-sans-3-hu.woff2') format('woff2'); unicode-range: U+0150-0151, U+0170-0171; } /* the four letters that Hungarian has beyond Latin-1 (ő Ő ű Ű): a tiny file, preloaded */
+    @font-face { font-family: 'Source Sans 3'; font-weight: 400 700; font-display: swap; src: url('/fonts/source-sans-3-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Source Sans Fallback'; src: local('Arial'); size-adjust: 93%; ascent-override: 110%; descent-override: 43%; line-gap-override: 0%; }
     /* mirrors _tokens.scss @mixin dark so critical CSS carries the dark theme */
     @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --bg: #000000; --bg-2: #1c1c1e; --bg-3: #2c2c2e; --fg: #f5f5f7; --fg-2: #b8b8bd; --line: rgba(255, 255, 255, 0.16); --accent: #34d65c; --accent-fg: #000000; --glass-bg: rgba(28, 28, 30, 0.7); --glass-edge: rgba(255, 255, 255, 0.22); --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.55); } }
     :root[data-theme='dark'] { color-scheme: dark; --bg: #000000; --bg-2: #1c1c1e; --bg-3: #2c2c2e; --fg: #f5f5f7; --fg-2: #b8b8bd; --line: rgba(255, 255, 255, 0.16); --accent: #34d65c; --accent-fg: #000000; --glass-bg: rgba(28, 28, 30, 0.7); --glass-edge: rgba(255, 255, 255, 0.22); --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.55); }

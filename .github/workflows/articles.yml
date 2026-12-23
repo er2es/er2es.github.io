@@ -1,0 +1,31 @@
+name: New articles
+
+# Four times a day: has the list of articles on dev.to changed since the site was last built? Only then is the site built, tested
+# and deployed again (ci.yml); otherwise this run ends in a few seconds. If dev.to does not answer, it fails and nothing happens.
+on:
+  schedule:
+    - cron: '23 4,10,16,22 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write # to start ci.yml
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Start the CI if the list has changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node app/scripts/fetch-articles.mjs
+          now=$(sed -n '/^export const ARTICLE_DATA/,$p' app/src/app/content/articles.data.ts | sha256sum | cut -d' ' -f1)
+          # written by scripts/build-docs.mjs; a missing one counts as a change
+          live=$(curl -fsS "https://er2es.github.io/articles.sha256?$GITHUB_RUN_ID" || true)
+          echo "dev.to: $now"
+          echo "site:   $live"
+          if [ "$now" = "$live" ]; then echo "Nothing new."; else gh workflow run ci.yml --ref main -R "$GITHUB_REPOSITORY"; fi
