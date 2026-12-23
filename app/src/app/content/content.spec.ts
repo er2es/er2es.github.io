@@ -4,8 +4,6 @@ import { ARTICLES } from './research';
 import type { Locale } from './model';
 
 const LOCALES: Locale[] = ['en', 'hu'];
-const IDENTIFYING =
-  /(?!)/i;
 
 function strings(value: unknown, out: string[] = []): string[] {
   if (typeof value === 'string') out.push(value);
@@ -69,8 +67,6 @@ describe('content', () => {
         expect(all).not.toMatch(/gmail|\+36|\b06[ -]?30\b|kerület|XX\./i);
         expect(all).not.toMatch(/\d{2}[\s\-/]\d{3}[\s\-/]\d{2}[\s\-/]\d{2}/);
         expect(all).not.toContain(EMAIL); // the address is rendered from the constant only
-        // employers, systems and clients stay anonymous (owner's decision)
-        expect(all).not.toMatch(IDENTIFYING);
       });
     });
   }

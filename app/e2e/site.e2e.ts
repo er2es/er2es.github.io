@@ -924,12 +924,13 @@ test.describe('review fixes', () => {
     await block(page).scrollIntoViewIfNeeded();
   };
 
-  test('shows a loader while the list is being fetched, then the articles of the answer, newest first, with date and reading time', async ({ page }) => {
+  test('keeps the list in place while the new one is being fetched, then shows the articles of the answer, newest first, with date and reading time', async ({ page }) => {
     await answerDevto(page, devtoList(3), 200, 700);
     await open(page);
-    await expect(block(page).locator('li.skel').first()).toBeVisible(); // the loader
     await expect(block(page).locator('ul.cards')).toHaveAttribute('aria-busy', 'true');
-    await expect(block(page).locator('li.skel')).toHaveCount(0);
+    expect(await block(page).locator('.art').count()).toBe(8); // the build-time list has not gone anywhere
+    await expect(block(page).locator('ul.cards')).toHaveAttribute('aria-busy', 'false');
+    await expect(block(page).locator('.art')).toHaveCount(3);
     const titles = await block(page).locator('.art .t').allTextContents();
     expect(titles.map((t) => t.trim().slice(0, 9))).toEqual(['Article 0', 'Article 1', 'Article 2']);
     await expect(block(page).locator('.art').first().locator('time')).toHaveText('2026. 11. 28.');
@@ -939,10 +940,9 @@ test.describe('review fixes', () => {
   test('keeps the list from the build when the API does not answer well', async ({ page }) => {
     await answerDevto(page, { message: 'no' }, 503);
     await open(page);
-    await expect(block(page).locator('li.skel')).toHaveCount(0);
-    expect(await block(page).locator('.art').count()).toBeGreaterThan(3); // the build-time list, not the three of the stub
+    await expect(block(page).locator('.notice')).toBeVisible(); // the answer is in, and it was no good
+    await expect(block(page).locator('.art')).toHaveCount(8); // the build-time list, not the three of the stub
   });
-
   test('says so, with a way to dev.to itself and a retry, when the API does not answer; and gives up after a while', async ({ page }) => {
     let calls = 0;
     await page.route(/^https:\/\/dev\.to\/api\/articles/, async (route) => {
@@ -984,6 +984,18 @@ test.describe('review fixes', () => {
     await chips.filter({ hasText: 'QA' }).click(); // again: the filter goes away
     await expect(block(page).locator('.art')).toHaveCount(10);
   });
+});
+
+test('a menu item pressed again after a language switch writes its address again', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await ready(page, '/');
+  const projects = page.locator('.links a').nth(3);
+  await projects.click();
+  await expect(page).toHaveURL(/\/#projects$/);
+  await page.locator('app-header a.chip[hreflang="hu"]').click();
+  await expect(page).toHaveURL(/\/hu\/$/);
+  await projects.click();
+  await expect(page).toHaveURL(/\/hu\/#projects$/);
 });
 
 test('research cards on a phone: the three newest and a "more" button for the rest, and PHP is a pill only where nothing else is', async ({ page }) => {
@@ -1827,9 +1839,12 @@ test.describe('the Fuzzphony page', () => {
     await expect(page.locator('.fz-hits li').first()).toContainText('Wireless mouse');
     await expect(page.locator('.fz-k-ins')).toHaveCount(1);
     const demo = page.locator('.fz-hr'); // (the linkage chapter has its own language buttons)
-    await demo.getByRole('button', { name: 'Magyar' }).focus();
-    await page.keyboard.press('Enter');
-    await expect(page.locator('.fz-q')).toHaveValue('kavefozo');
+    // the page is a lazy chunk that hydrates a moment after the first paint: the first key press is retried until it takes
+    await expect(async () => {
+      await demo.getByRole('button', { name: 'Magyar' }).focus();
+      await page.keyboard.press('Enter');
+      await expect(page.locator('.fz-q')).toHaveValue('kavefozo', { timeout: 800 });
+    }).toPass();
     await expect(page.locator('.fz-hits li')).toHaveCount(3);
     await expect(page.locator('.fz-q')).toHaveAttribute('lang', 'hu');
     await demo.getByRole('button', { name: '日本語' }).click();

@@ -50,9 +50,6 @@ import { FILES, type SiteContent } from '../content/model';
             </p>
           }
           <ul class="cards" [class.open]="expanded()" [attr.aria-busy]="loading()">
-            @if (loading()) {
-              @for (n of [1, 2, 3, 4]; track n) { <li class="skel" aria-hidden="true"><i></i><i></i><i></i></li> }
-            } @else {
             @for (a of shown(); track key(a); let i = $index) {
               <li animate.enter="art-in" [style.--d.ms]="delay(i)" [class.has-feat]="feat(a.url)">
                 <a class="art" [attr.href]="a.url" target="_blank" rel="noopener noreferrer">
@@ -68,9 +65,8 @@ import { FILES, type SiteContent } from '../content/model';
                 }
               </li>
             }
-            }
           </ul>
-          @if ((rest() > 0 || restOnPhone() > 0) && !loading()) {
+          @if (rest() > 0 || restOnPhone() > 0) {
             <div class="more-wrap" animate.leave="more-out" [class.phone-only]="rest() === 0" [class.wide-only]="restOnPhone() === 0">
               <button type="button" class="chip more-articles" (click)="expand()"><span class="wide">{{ x().moreArticles.replace('{n}', '' + rest()) }}</span><span class="phone">{{ x().moreArticles.replace('{n}', '' + restOnPhone()) }}</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" /></svg></button>
             </div>
@@ -130,13 +126,6 @@ import { FILES, type SiteContent } from '../content/model';
     @media (hover: hover) and (prefers-reduced-motion: no-preference) { .more-articles:hover svg { animation: dip-more var(--dur-short) linear; } }
     @keyframes dip-more { 0% { animation-timing-function: var(--ease-out); } 35% { translate: 0 2px; animation-timing-function: var(--ease-in-out); } 100% { translate: 0 0; } }
     @media (hover: hover) { .chip.more-articles:hover { border-color: var(--ring-accent); background: linear-gradient(var(--tint-hover), var(--tint-hover)), var(--bg-2); } }
-    /* while the list is being fetched: cards in the same place, with a soft light running through their lines */
-    .skel { display: grid; align-content: start; gap: 0.75rem; min-height: 8.5rem; padding: 1rem; border: 1px solid transparent; border-radius: var(--radius); background: var(--bg-2); }
-    .skel i { display: block; height: 0.75rem; border-radius: 6px; background: linear-gradient(90deg, var(--tint-current) 0%, var(--tint-hover) 50%, var(--tint-current) 100%); background-size: 250% 100%; }
-    .skel i:nth-child(1) { width: 40%; }
-    .skel i:nth-child(3) { width: 70%; }
-    @media (prefers-reduced-motion: no-preference) { .skel i { animation: skel 1.4s linear infinite; } }
-    @keyframes skel { from { background-position: 100% 0; } to { background-position: -150% 0; } }
     /* a new set of cards comes in one after the other, a little from below; the button that shows more turns its chevron and goes */
     .art-in { animation: art-in var(--dur-med) var(--ease-out) var(--d, 0ms) both; }
     @keyframes art-in { from { opacity: 0; translate: 0 10px; scale: 0.985; } }
@@ -165,6 +154,7 @@ export class About {
   protected readonly file = FILES.about;
   /** The articles shown: the list fetched at build time, until the browser has the one the API gives (a failed request leaves it as it is). */
   protected readonly list = signal<readonly Article[]>(ARTICLES);
+  /** A request is on its way: the list that is there stays in place (it is nearly always the same one), and changes when the answer comes. */
   protected readonly loading = signal(false);
   /** The request failed or timed out: the list from the build is shown, with a notice and a way to the articles on dev.to itself. */
   protected readonly failed = signal(false);

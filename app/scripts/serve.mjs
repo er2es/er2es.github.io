@@ -25,7 +25,9 @@ const TYPES = {
 const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.json', '.svg', '.xml', '.txt']);
 
 const local = (urlPath) => {
-  const p = normalize(join(root, decodeURIComponent(urlPath)));
+  let path;
+  try { path = decodeURIComponent(urlPath); } catch { return null; } // a malformed address (/%) is a miss, not the end of the server
+  const p = normalize(join(root, path));
   return p === root || p.startsWith(root + sep) ? p : null;
 };
 const isDir = (p) => p !== null && existsSync(p) && statSync(p).isDirectory();

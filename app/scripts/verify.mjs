@@ -25,7 +25,7 @@ run('npm run typecheck');
 run('npm run lint');
 const unitRun = runCapture('npm run test:coverage');
 const unit = count(unitRun, /Tests\s+(\d+) passed/);
-const coverage = Math.round(count(unitRun, /Statements\s*:\s*([\d.]+)%/));
+const coverage = count(unitRun, /Statements\s*:\s*([\d.]+)%/); // as measured: rounding would make 99.78 a 100
 run('npm run check:contrast');
 run('npm run check:design');
 run('npm run portrait');

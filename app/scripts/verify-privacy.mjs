@@ -23,7 +23,10 @@ const files = [];
   }
 })(docs);
 
-const IDENT = /(?!)/i;
+// `name:` lines are pieces of one regular expression
+const names = terms.filter((t) => t.kind === 'name').map((t) => t.value);
+if (!names.length) throw new Error('no `name:` lines in app/.privacy-terms.local: the check would pass without looking');
+const IDENT = new RegExp(names.join('|'), 'iu');
 const problems = [];
 const TEXT = new Set(['.html', '.js', '.css', '.txt', '.xml', '.json', '.svg', '.map']);
 for (const f of files) {
@@ -31,7 +34,7 @@ for (const f of files) {
     const body = readFileSync(f, 'utf8');
     const digits = body.replace(/\D/g, '');
     const scrubbed = body.replace(/szabo\.jozsef\.acc@gmail\.com/gi, '');
-    if (IDENT.test(scrubbed)) problems.push(`${f}: contains an employer/system/client name (${scrubbed.match(IDENT)[0]})`);
+    if (IDENT.test(scrubbed)) problems.push(`${f}: contains a listed name (${scrubbed.match(IDENT)[0]})`);
     for (const t of terms) {
       if (t.kind === 'text' && body.toLowerCase().includes(t.value.toLowerCase())) problems.push(`${f}: contains "${t.value}"`);
       if (t.kind === 'digits' && digits.includes(t.value.replace(/^36/, ''))) problems.push(`${f}: contains the phone number`);
@@ -43,7 +46,15 @@ for (const f of files) {
     const meta = await sharp(f).metadata();
     if (meta.exif || meta.xmp) problems.push(`${f}: image metadata present`);
   }
-  if (/0|Facebook|\bn \(1\)/i.test(f)) problems.push(`${f}: private-looking file name`);
+  if (/\d{8,}|facebook| \(\d+\)/i.test(f)) problems.push(`${f}: private-looking file name`);
+}
+
+// the sources: everything git tracks or would track
+const sources = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '-z', '--', '.', ':!docs'], { cwd: repo, encoding: 'utf8' }).split('\0').filter(Boolean);
+for (const f of sources) {
+  if (!existsSync(join(repo, f)) || /\.(jpe?g|png|webp|avif|woff2)$/i.test(f)) continue;
+  const hit = IDENT.exec(readFileSync(join(repo, f), 'utf8'));
+  if (hit) problems.push(`${f}: contains a listed name (${hit[0]})`);
 }
 
 // git history: no private text term, and no phone digits in any diff
@@ -58,4 +69,4 @@ if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-console.log(`privacy ok: ${files.length} files in docs/ and the git history are clean`);
+console.log(`privacy ok: ${files.length} files in docs/, ${sources.length} source files and the git history are clean`);

@@ -15,6 +15,8 @@ const chrome = await chromeLauncher.launch({
 });
 let failed = false;
 try {
+  // the first page of a newly started browser is slow whichever page it is: one run is thrown away
+  await lighthouse(BASE + PAGES[0], { port: chrome.port, output: 'json', logLevel: 'error', onlyCategories: ['performance'] });
   for (const path of PAGES) {
     for (const mode of ['mobile', 'desktop']) {
       const { lhr } = await lighthouse(

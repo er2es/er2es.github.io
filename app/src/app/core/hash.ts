@@ -35,6 +35,11 @@ export class HashKeeper {
     if (current) this.pinned = { id: current, section: sectionOf(current) };
   }
 
+  /** The address may have changed without the keeper (the language switch, Back and Forward): what it holds now is what counts. */
+  sync(current: string | null): void {
+    this.current = current;
+  }
+
   /** An in-page jump to `id` has started. */
   jump(id: string): void {
     this.jumping = true;
@@ -78,6 +83,8 @@ export class HashKeeper {
   }
 }
 
+const inUrl = (): string | null => location.hash.slice(1) || null;
+
 let keeper: HashKeeper | null = null;
 let settleTimer = 0;
 
@@ -90,7 +97,7 @@ let onJump: ((section: SectionId) => void) | null = null;
 
 /** Starts keeping the hash for this page view. `jumped` hears the section of every in-page jump. Returns a cleanup. */
 export function initHash(jumped?: (section: SectionId) => void): () => void {
-  const f = new HashKeeper(location.hash.slice(1) || null, writeUrl);
+  const f = new HashKeeper(inUrl(), writeUrl);
   keeper = f;
   onJump = jumped ?? null;
   const settle = (): void => {
@@ -103,7 +110,9 @@ export function initHash(jumped?: (section: SectionId) => void): () => void {
     settleTimer = window.setTimeout(settle, 1100);
   };
   const onScroll = (): void => {
-    if (window.scrollY < 8) f.top();
+    if (window.scrollY >= 8) return;
+    f.sync(inUrl());
+    f.top();
   };
   if (location.hash) arm();
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -131,6 +140,7 @@ export function jumpHash(id: string): void {
     writeUrl(id);
     return;
   }
+  keeper.sync(inUrl());
   keeper.jump(id);
   clearTimeout(settleTimer);
   settleTimer = window.setTimeout(() => keeper?.settled(window.scrollY), 1100);
