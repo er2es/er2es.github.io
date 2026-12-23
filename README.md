@@ -7,7 +7,8 @@
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/er2es/er2es.github.io)
 
-Personal CV site of József Szabó, in English (`/`) and Hungarian (`/hu/`). Live at <https://er2es.github.io>.
+Personal CV site of József Szabó, in English (`/`) and Hungarian (`/hu/`), with a page each for two of the
+author's open-source projects (`/fuzzphony/` and `/slimfony/`, in English). Live at <https://er2es.github.io>.
 
 ## Stack
 
@@ -38,11 +39,12 @@ Codespaces and everything is installed.
 | `npm run typecheck` | Type check of the app, its templates, the unit tests and the end-to-end tests |
 | `npm run lint` | ESLint (TypeScript, Angular templates and their accessibility rules) |
 | `npm test` | Unit tests |
-| `npm run test:coverage` | Unit tests with coverage of the logic layer (`core`, `graph`, `content`, search and skill matching) |
+| `npm run test:coverage` | Unit tests with coverage of the logic layer (`core`, `graph`, `content`, search, skill matching and the calculations of the project pages) |
 | `npm run e2e` | End-to-end tests with an accessibility scan, both languages and the project pages |
 | `npm run check:contrast` | Fails if a text or accent colour pair of either theme falls below 7:1 (WCAG AAA), or if the dark tokens are not mirrored in `index.html` |
 | `npm run check:design` | Fails if a component or stylesheet breaks the [design rules](#design-rules): a corner, a transition or a state colour that is not a token |
 | `npm run articles` | Fetch the list of dev.to articles into `src/app/content/articles.data.ts` |
+| `npm run card` | Draw the social cards (link previews) again after the name or the role line has changed |
 | `npm run lighthouse` | Lighthouse on `/`, `/hu/`, `/fuzzphony/` and `/slimfony/`, mobile and desktop; needs `npm run preview` running |
 | `npm run verify` | All gates in one go: types, lint, unit, contrast, design rules, privacy, build, end-to-end, Lighthouse |
 
@@ -83,10 +85,14 @@ The actions are pinned to a commit; Dependabot keeps them, and the npm packages,
 
 ## Release
 
-`npm run articles` and `npm run verify` on a branch, then open a pull request. When the checks are green, squash-merge it:
-the workflow on `main` builds and checks the site again and then deploys it.
+On a branch: `npm version X.Y.Z --no-git-tag-version`, `npm run articles` and `npm run verify` (it also updates the test
+counts that the site shows, `app/test-counts.json`), then open a pull request. When the checks are green, squash-merge it:
+the workflow on `main` builds and checks the site again and then deploys it. Then create the GitHub release `vX.Y.Z`, which
+the footer of the site links to.
 
-`npm run portrait` and `npm run check:privacy` read local source material that is not part of this repository, so they only work on the author's machine.
+`npm run portrait` and `npm run check:privacy` read local source material that is not part of this repository, so they, and
+`npm run verify` that runs both, only work on the author's machine. Anywhere else run the other checks one by one, as the
+CI does.
 
 ## License
 
