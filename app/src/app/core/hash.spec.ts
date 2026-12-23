@@ -152,6 +152,15 @@ describe('initHash in a page', () => {
     stop();
   });
 
+  it('writes the target of a jump again after the address has lost it (the language switch, Back and Forward)', () => {
+    const stop = initHash();
+    jumpHash('projects');
+    history.pushState(null, '', '/hu/'); // what the language switch does
+    jumpHash('projects');
+    expect(location.pathname + location.hash).toBe('/hu/#projects');
+    stop();
+  });
+
   it('does not take the place of a newer page view when an older one is cleaned up late', () => {
     const heard: string[] = [];
     const old = initHash();

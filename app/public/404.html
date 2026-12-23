@@ -177,7 +177,7 @@
       ['/fuzzphony/', '/slimfony/'].forEach(function (c) { var n = dist(q, c); if (n < bd) { bd = n; best = c; } });
       if (bd <= 3) { var a = document.createElement('a'); a.href = best; a.textContent = 'did you mean ' + best + ' ?'; $('dym').appendChild(a); $('dym').hidden = false; }
       var want = /[?&]u=(\w+)/.exec(location.search);
-      if (want && U[want[1]]) play(want[1]); else roll();
+      if (want && names.indexOf(want[1]) >= 0) play(want[1]); else roll();
     })();
   </script>
 </body>

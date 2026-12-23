@@ -28,6 +28,35 @@ describe('Theme', () => {
   });
 });
 
+describe('Theme: the colour of the browser bars', () => {
+  const bars = (): string[] => [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')].map((m) => m.media);
+  beforeEach(() => {
+    localStorage.clear();
+    for (const scheme of ['light', 'dark']) document.head.append(Object.assign(document.createElement('meta'), { name: 'theme-color', media: `(prefers-color-scheme: ${scheme})` }));
+  });
+  afterEach(() => {
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
+    localStorage.clear();
+    delete document.documentElement.dataset['theme'];
+  });
+
+  it('follows a choice, and the system again on Auto', () => {
+    const theme = TestBed.inject(Theme);
+    theme.set('dark');
+    expect(bars()).toEqual(['not all', 'all']);
+    theme.set('light');
+    expect(bars()).toEqual(['all', 'not all']);
+    theme.set('auto');
+    expect(bars()).toEqual(['(prefers-color-scheme: light)', '(prefers-color-scheme: dark)']);
+  });
+
+  it('has the kept choice from the start', () => {
+    localStorage.setItem('cv:theme', 'dark');
+    TestBed.inject(Theme);
+    expect(bars()).toEqual(['not all', 'all']);
+  });
+});
+
 describe('Theme: the two-way switch', () => {
   const nav = globalThis as unknown as { matchMedia?: unknown };
   const original = nav.matchMedia;

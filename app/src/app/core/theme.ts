@@ -26,6 +26,7 @@ export class Theme {
   private readonly system = computed<'light' | 'dark'>(() => (this.systemDark() ? 'dark' : 'light'));
 
   constructor() {
+    if (this.mode() !== 'auto') this.tintBrowser(this.mode());
     const query = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
     if (!query) return;
     this.systemDark.set(query.matches);
@@ -40,6 +41,14 @@ export class Theme {
     this.set(position === 'auto' ? 'auto' : this.opposite(), from);
   }
 
+  /** The browser's own bars (`theme-color`) follow the choice as well: the colour of the chosen theme counts, whatever the system prefers. */
+  private tintBrowser(mode: ThemeMode): void {
+    for (const m of this.doc.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+      const scheme = (m.dataset['scheme'] ??= m.media.includes('dark') ? 'dark' : 'light');
+      m.media = mode === 'auto' ? `(prefers-color-scheme: ${scheme})` : mode === scheme ? 'all' : 'not all';
+    }
+  }
+
   set(mode: ThemeMode, from?: Element | null): void {
     store.set('theme', mode);
     const root = this.doc.documentElement;
@@ -47,6 +56,7 @@ export class Theme {
       this.mode.set(mode);
       if (mode === 'auto') delete root.dataset['theme'];
       else root.dataset['theme'] = mode;
+      this.tintBrowser(mode);
     };
     const start = (this.doc as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }).startViewTransition;
     if (!start) return apply();

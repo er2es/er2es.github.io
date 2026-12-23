@@ -1,11 +1,13 @@
 import { execFileSync } from 'node:child_process';
-import { readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cv = join(root, '..', 'cv');
-const terms = new Set();
+const out = join(root, '.privacy-terms.local');
+// the `name:` lines are written by hand: they are kept
+const terms = new Set(existsSync(out) ? readFileSync(out, 'utf8').split('\n').filter((l) => l.startsWith('name:')) : []);
 
 for (const f of readdirSync(cv)) {
   if (/\.pdf$/i.test(f)) {
@@ -15,5 +17,5 @@ for (const f of readdirSync(cv)) {
   }
   if (/\.jpe?g$/i.test(f)) terms.add(`text:${f.replace(/\.[^.]+$/, '')}`);
 }
-writeFileSync(join(root, '.privacy-terms.local'), [...terms].join('\n') + '\n');
+writeFileSync(out, [...terms].join('\n') + '\n');
 console.log(`wrote ${terms.size} private terms to app/.privacy-terms.local (git-ignored)`);
