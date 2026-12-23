@@ -33,17 +33,17 @@ Codespaces and everything is installed.
 |---|---|
 | `npm install` | Install dependencies |
 | `npm start` | Development server on <http://localhost:4200> |
-| `npm run build` | Build and prerender into `../docs` |
+| `npm run build` | Build and prerender into `../docs`; `preview`, `e2e` and `lighthouse` work on this build, so run it first |
 | `npm run preview` | Serve `../docs` the way GitHub Pages does (compression, short cache) on port 4300 |
 | `npm run typecheck` | Type check of the app, its templates, the unit tests and the end-to-end tests |
 | `npm run lint` | ESLint (TypeScript, Angular templates and their accessibility rules) |
 | `npm test` | Unit tests |
 | `npm run test:coverage` | Unit tests with coverage of the logic layer (`core`, `graph`, `content`, search and skill matching) |
-| `npm run e2e` | End-to-end tests with an accessibility scan, both languages |
+| `npm run e2e` | End-to-end tests with an accessibility scan, both languages and the project pages |
 | `npm run check:contrast` | Fails if a text or accent colour pair of either theme falls below 7:1 (WCAG AAA), or if the dark tokens are not mirrored in `index.html` |
 | `npm run check:design` | Fails if a component or stylesheet breaks the [design rules](#design-rules): a corner, a transition or a state colour that is not a token |
 | `npm run articles` | Fetch the list of dev.to articles into `src/app/content/articles.data.ts` |
-| `npm run lighthouse` | Lighthouse on `/` and `/hu/`, mobile and desktop |
+| `npm run lighthouse` | Lighthouse on `/`, `/hu/`, `/fuzzphony/` and `/slimfony/`, mobile and desktop; needs `npm run preview` running |
 | `npm run verify` | All gates in one go: types, lint, unit, contrast, design rules, privacy, build, end-to-end, Lighthouse |
 
 ## Design rules
