@@ -2,9 +2,8 @@ import { ARTICLE_DATA, type ArticleData } from './articles.data';
 import type { Locale } from './model';
 
 /**
- * Articles under About → Research. The list shown at first is the one fetched from the dev.to API before the build (`npm run articles`,
- * written to articles.data.ts: it is what search engines and the first paint see); in the browser the page asks the API again
- * (content/devto.ts) and shows what it answers, newest first.
+ * Articles under About → Research. The list is fetched from the dev.to API before the build (`npm run articles`,
+ * written to articles.data.ts); the CI does it again for every deploy, and deploys when there is a new article, so the page itself asks nobody.
  * The filter has the four topics the rest of the page is about (the skills and tags it already uses): a dev.to tag is mapped onto
  * them, and the title and the description are read for the terms as well, so an article about mutation testing is found under QA
  * even where its tags say only "php". Tags that say nothing here (webdev, programming, opensource...) are not mapped at all, and an
@@ -42,7 +41,7 @@ export function topicsOf(a: ArticleData): string[] {
   return TOPICS.filter((t) => t.tags.some((x) => tags.includes(x)) || t.terms.test(text)).map((t) => t.id);
 }
 
-/** Articles newest first, each with its topics (the list from the API goes through here as well). */
+/** Articles newest first, each with its topics. */
 export const toArticles = (data: readonly ArticleData[]): Article[] =>
   [...data].sort((a, b) => b.date.localeCompare(a.date) || a.url.localeCompare(b.url)).map((a) => ({ ...a, topics: topicsOf(a) }));
 

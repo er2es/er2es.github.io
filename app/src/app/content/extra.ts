@@ -39,10 +39,6 @@ export interface ExtraText {
   allArticles: string;
   moreArticles: string; // {n}
   filterLabel: string;
-  loadingArticles: string;
-  articlesFailed: string;
-  articlesOnDevto: string;
-  retry: string;
   /** Unfold / fold a long project description on narrow screens (spoken only). */
   more: string;
   less: string;
@@ -105,10 +101,6 @@ export const EXTRA: Record<Locale, ExtraText> = {
     allArticles: 'All',
     moreArticles: 'Show {n} more',
     filterLabel: 'Filter the articles by topic',
-    loadingArticles: 'Loading the articles…',
-    articlesFailed: 'dev.to isn’t reachable right now, so the last known list is shown.',
-    articlesOnDevto: 'See them on dev.to',
-    retry: 'Try again',
     more: 'Read more',
     less: 'Show less',
     close: 'Close',
@@ -162,10 +154,6 @@ export const EXTRA: Record<Locale, ExtraText> = {
     allArticles: 'Mind',
     moreArticles: 'Még {n} cikk',
     filterLabel: 'Cikkek szűrése téma szerint',
-    loadingArticles: 'Cikkek betöltése…',
-    articlesFailed: 'A dev.to most nem érhető el, ezért a legutóbb letöltött listát mutatom.',
-    articlesOnDevto: 'Megnézem a dev.to-n',
-    retry: 'Újrapróbálom',
     more: 'Teljes leírás',
     less: 'Rövid leírás',
     close: 'Bezárás',

@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withCsp } from './csp.mjs';
-import { sourceHash } from './source-hash.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, '..', 'docs');
@@ -34,13 +34,26 @@ rmSync(join(out, 'index.csr.html'), { force: true });
 // the licence notices of the bundled libraries (the build writes them beside, not inside, the browser folder)
 const licences = join(root, 'dist', 'cv', '3rdpartylicenses.txt');
 if (existsSync(licences)) cpSync(licences, join(out, '3rdpartylicenses.txt'));
-writeFileSync(join(out, '.nojekyll'), '');
+
+// which list of articles this build carries: .github/workflows/articles.yml compares it with dev.to to see whether there is a new one
+const articles = readFileSync(join(root, 'src', 'app', 'content', 'articles.data.ts'), 'utf8').replaceAll('\r\n', '\n');
+const from = articles.indexOf('export const ARTICLE_DATA');
+if (from < 0) throw new Error('ARTICLE_DATA not found in content/articles.data.ts');
+writeFileSync(join(out, 'articles.sha256'), createHash('sha256').update(articles.slice(from)).digest('hex') + '\n');
 
 // The prerendered HTML is complete without JS: hydration code must not compete with the
 // portrait (LCP) and the critical HTML for bandwidth, so the module bundle is fetched at low priority.
-for (const page of ['index.html', join('hu', 'index.html'), join('fuzzphony', 'index.html'), join('slimfony', 'index.html')]) {
+// Each kind of page is a lazy chunk (src/app/app.ts), named here so that it is fetched beside the main bundle and not after it has run.
+const chunks = readdirSync(out).filter((f) => /^chunk-.*\.js$/.test(f)).map((name) => ({ name, code: readFileSync(join(out, name), 'utf8') }));
+const chunkOf = (selector) => {
+  const found = chunks.filter((c) => new RegExp(`selectors:\\[\\[["'\`]${selector}["'\`]\\]\\]`).test(c.code));
+  if (found.length !== 1) throw new Error(`${selector}: in ${found.length} chunks, expected one`);
+  return found[0].name;
+};
+for (const [page, selector] of [['index.html', 'app-home'], [join('hu', 'index.html'), 'app-home'], [join('fuzzphony', 'index.html'), 'app-fuzzphony'], [join('slimfony', 'index.html'), 'app-slimfony']]) {
   const file = join(out, page);
   const html = readFileSync(file, 'utf8')
+    .replace('</head>', `<link rel="modulepreload" href="${chunkOf(selector)}"></head>`)
     .replace(/<link rel="modulepreload" (?![^>]*fetchpriority)/g, '<link rel="modulepreload" fetchpriority="low" ')
     .replace(/<script src="([^"]+\.js)" type="module"(?![^>]*fetchpriority)/g, '<script src="$1" type="module" fetchpriority="low"');
   if (!html.includes('fetchpriority="low"')) throw new Error(`${page}: no module script to deprioritise`);
@@ -72,6 +85,4 @@ writeFileSync(
 ${entries}</urlset>
 `,
 );
-// which sources this build came from (`npm run check:docs` compares it, so a forgotten rebuild is caught)
-writeFileSync(join(out, '.source-hash'), sourceHash() + '\n');
 console.log(`docs/ ready: ${readdirSync(out).join(', ')}`);

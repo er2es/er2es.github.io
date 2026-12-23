@@ -31,7 +31,6 @@ run('npm run check:design');
 run('npm run portrait');
 run('npm run build');
 run('npm run check:privacy');
-run('npm run check:docs');
 
 const server = spawn(process.execPath, [join(root, 'scripts', 'serve.mjs'), port], { cwd: root, stdio: 'ignore' });
 try {
@@ -41,7 +40,7 @@ try {
   }
   const e2e = count(runCapture('npm run e2e'), /(\d+) passed/);
   run('npm run lighthouse');
-  // shown on the easter egg sheet by the next build (scripts/build-docs.mjs reads this file)
+  // shown on the easter egg sheet by the next build (scripts/build-docs.mjs reads this file): commit it
   writeFileSync(join(root, 'test-counts.json'), JSON.stringify({ unit, e2e, coverage }) + '\n');
   console.log('\nverify: all gates passed');
 } finally {
