@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CATALOGUE, CATALOGUE_JA, allowed, bigrams, foldOps, highlightJa, normJa, searchJa, termsJa, editScript, fold, highlight, search, similarity, slips, trigrams, words } from './matcher';
+import { CATALOGUE, CATALOGUE_JA, allowed, bigrams, foldOps, highlightJa, normJa, searchJa, termsJa, editScript, fold, highlight, search, similarity, slips, trigrams, words, adminSearch, markText } from './matcher';
 
 describe('fold and words', () => {
   it('drops accents, case and punctuation', () => {
@@ -125,5 +125,46 @@ describe('Japanese (the cjk analyzer\'s idea)', () => {
     expect(termsJa('らーめん  ')).toEqual([{ raw: 'らーめん', norm: 'ラーメン' }]);
     expect(highlightJa('ラーメンどんぶり', ['ラーメン'])).toEqual([{ text: 'ラーメン', hit: true }, { text: 'どんぶり', hit: false }]);
     expect(highlightJa('東京タワー', ['東京', 'タワ'])).toEqual([{ text: '東京タワ', hit: true }, { text: 'ー', hit: false }]);
+  });
+});
+
+describe('the EasyAdmin list', () => {
+  const names = (q: string, on: boolean): string[] => adminSearch(q, on).rows.map((c) => c.name);
+  it('shows every row while nothing is typed', () => {
+    expect(adminSearch('  ', true)).toMatchObject({ how: 'all', read: '' });
+    expect(names('', false)).toHaveLength(6);
+  });
+  it('finds what contains the text either way, in the middle of a word and in a code too', () => {
+    for (const on of [false, true]) {
+      expect(names('GNER', on)).toEqual(['Anna Wagner']);
+      expect(names('c-105', on)).toEqual(['Lucía Romero', 'Anna Wagner', 'Hugo Martin']);
+    }
+  });
+  it('sets accents aside only with Fuzzphony', () => {
+    expect(adminSearch('lucia', false).how).toBe('none');
+    expect(adminSearch('lucia', true)).toMatchObject({ how: 'contains', read: 'lucia' });
+    expect(names('lucia', true)).toEqual(['Lucía Romero']);
+  });
+  it('forgives a typing mistake only with Fuzzphony, and only when no row contains the text', () => {
+    expect(adminSearch('huges', false).how).toBe('none');
+    expect(adminSearch('huges', true)).toMatchObject({ how: 'typo', read: 'Hughes' });
+    expect(names('huges', true)).toEqual(['Walter Hughes']);
+    expect(names('hug', true)).toEqual(['Walter Hughes', 'Hugo Martin']); // contained, so nothing is corrected
+    expect(adminSearch('krakwo', true)).toMatchObject({ how: 'typo', read: 'Kraków' });
+  });
+  it('takes the closest spelling when there are more', () => {
+    const list = [{ ref: '1', name: 'Mortensen', city: 'Oslo' }, { ref: '2', name: 'Martensen', city: 'Bergen' }];
+    expect(adminSearch('Martensem', true, list)).toMatchObject({ read: 'Martensen', rows: [list[1]] });
+  });
+  it('does not correct a code, a short word, or what is like nothing', () => {
+    expect(adminSearch('C-10428', true)).toEqual({ how: 'none', read: '', rows: [] });
+    expect(adminSearch('grz', true).how).toBe('none');
+    expect(adminSearch('zebra', true).how).toBe('none');
+  });
+  it('marks the place of the text in a cell', () => {
+    expect(markText('Lucía Romero', 'lucia')).toEqual([{ text: 'Lucía', hit: true }, { text: ' Romero', hit: false }]);
+    expect(markText('Anna Wagner', 'gner')).toEqual([{ text: 'Anna Wa', hit: false }, { text: 'gner', hit: true }]);
+    expect(markText('Graz', 'gner')).toEqual([{ text: 'Graz', hit: false }]);
+    expect(markText('Graz', '')).toEqual([{ text: 'Graz', hit: false }]);
   });
 });

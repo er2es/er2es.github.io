@@ -7,7 +7,7 @@ import { GUARD_US, NOT_FOUND, SCENARIOS, SHIFTS, fmt, share } from './chain';
 import { SlimHero } from './hero';
 import { SlimRack } from './rack';
 
-export const SL_VERSION = '2.0.0';
+export const SL_VERSION = '2.0.3';
 const CORE = 'https://github.com/slimfony/core';
 const DEMO = 'https://github.com/slimfony/demo';
 const URL = `${SITE_URL}/slimfony/`;
@@ -169,7 +169,7 @@ const PKG_D = 'M12 2.5l8.5 4.5v10L12 21.5 3.5 17V7z M3.5 7L12 11.5 20.5 7 M12 11
 
       <section class="sl-sec sl-wrap" aria-labelledby="sl-r-h">
         <h2 id="sl-r-h"><span>§ 7</span> A demo service you can run</h2>
-        <p class="sl-lead"><a href="${DEMO}" target="_blank" rel="noopener noreferrer">slimfony/demo<span class="sr-only"> (new tab)</span></a> is a complete service on the core: FrankenPHP in worker mode (PHP 8.4, on core 1.0 for now), PostgreSQL behind PgBouncer, NATS JetStream, Prometheus and Grafana. It needs about 3 GB of memory for Docker. This starts everything:</p>
+        <p class="sl-lead"><a href="${DEMO}" target="_blank" rel="noopener noreferrer">slimfony/demo<span class="sr-only"> (new tab)</span></a> is a complete service on the core: FrankenPHP in worker mode (PHP 8.6, on core 2.0), PostgreSQL behind PgBouncer, NATS JetStream, Prometheus and Grafana. It needs about 3 GB of memory for Docker. This starts everything:</p>
         <pre class="sl-code"><code>docker compose up -d --build --wait</code></pre>
         <p>The case is a bank sending account statements as ZIP files of ISO 20022 CAMT.053 XML. The service takes thousands in at once and books every statement all or nothing, with importers that run into deadlocks and retry, and chaos switches that kill an importer or cut the database connections in the middle of a batch.</p>
         <ul class="sl-nums" aria-label="Measured end to end with k6, each against its baseline">
@@ -177,7 +177,8 @@ const PKG_D = 'M12 2.5l8.5 4.5v10L12 21.5 3.5 17V7z M3.5 7L12 11.5 20.5 7 M12 11
           <li><b>12,400</b><span>requests per second for a verified token and a database read, with 16 PHP workers. Baseline: about 6,500 with 4 workers.</span></li>
           <li><b>11.5 s</b><span>for 1,000 ZIPs (10,000 statements) with eight importers. Baseline: about 35 ms per ZIP with one importer.</span></li>
         </ul>
-        <p class="sl-side">One laptop-class machine (i5-14400, everything in Docker, k6 on the same host): read the ratios, not the absolute numbers. Method and every run are in <a href="${DEMO}/tree/main/benchmarks" target="_blank" rel="noopener noreferrer">benchmarks/<span class="sr-only"> (new tab)</span></a>. The demo has not moved to core 2.0 yet, so these figures were measured on core 1.0. A smaller starter template without the demo's domain is planned.</p>
+        <p class="sl-side">One laptop-class machine (i5-14400, everything in Docker, k6 on the same host): read the ratios, not the absolute numbers. Method and every run are in <a href="${DEMO}/tree/main/benchmarks" target="_blank" rel="noopener noreferrer">benchmarks/<span class="sr-only"> (new tab)</span></a>. They were measured before the demo moved to core 2.0, on core 1.0 and PHP 8.4, and have not been repeated yet.</p>
+        <p>For a service of your own, start smaller: <a href="https://github.com/slimfony/starter-template" target="_blank" rel="noopener noreferrer">slimfony/starter-template<span class="sr-only"> (new tab)</span></a> has the structure that every service needs (health checks, metrics, logs, a production image, CI) and no business logic.</p>
       </section>
 
       <section class="sl-sec sl-wrap" aria-labelledby="sl-o-h">
