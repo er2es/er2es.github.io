@@ -4,9 +4,10 @@ import { Meta, Title } from '@angular/platform-browser';
 import { DEVTO_URL, SITE_URL } from '../content/model';
 import { ThemeSwitch } from '../core/theme-switch';
 import { FuzzDemo } from './demo';
+import { FuzzAdmin } from './easyadmin';
 import { FuzzLinkage } from './linkage';
 
-export const FZ_VERSION = '1.2.3';
+export const FZ_VERSION = '1.2.8';
 const REPO = 'https://github.com/er2es/fuzzphony';
 const DOCS = `${REPO}/blob/main/docs`;
 const URL = `${SITE_URL}/fuzzphony/`;
@@ -16,7 +17,7 @@ const DESC = 'Typo-tolerant, accent-insensitive, ranked full-text search with fi
 /** The Fuzzphony page, English only: a printer's galley proof. Standalone: it shares nothing with the CV page but the build. */
 @Component({
   selector: 'app-fuzzphony',
-  imports: [FuzzDemo, FuzzLinkage, ThemeSwitch],
+  imports: [FuzzAdmin, FuzzDemo, FuzzLinkage, ThemeSwitch],
   encapsulation: ViewEncapsulation.None,
   template: `
     <a class="fz-skip" href="#fz-main">Skip to the content</a>
@@ -97,8 +98,29 @@ const DESC = 'Typo-tolerant, accent-insensitive, ranked full-text search with fi
         <p class="fz-note">Search text is bound as a parameter; highlights are escaped. <a href="${DOCS}/security.md" target="_blank" rel="noopener noreferrer">Security<span class="sr-only"> (new tab)</span></a></p>
       </section>
 
-      <section class="fz-sec fz-wrap" aria-labelledby="fz-link-h">
+      <section class="fz-sec fz-wrap" aria-labelledby="fz-adm-t">
         <span class="fz-n" aria-hidden="true">04</span>
+        <div class="fz-main">
+          <h2 id="fz-adm-t">EasyAdmin: the search box of your admin lists</h2>
+          <p>One line of configuration, and the search of your EasyAdmin lists forgives typing mistakes, ignores accents and puts the best row first. There is no index to define, and your CRUD controllers stay as they are. Switch it on and off here:</p>
+          <app-fz-admin />
+          <pre class="fz-code"><code># config/packages/fuzzphony.yaml
+fuzzphony:
+    easyadmin: true</code></pre>
+          <p>Then one command creates and fills the indexes:</p>
+          <pre class="fz-code"><code>bin/console fuzzphony:easyadmin <span class="fz-nb">--apply</span></code></pre>
+          <ul class="fz-list">
+            <li><b>What EasyAdmin finds is still found</b>, in the middle of a word too. A mistake is forgiven only when no row contains the text, so the lists do not get noisier.</li>
+            <li><b>Permissions, filters, sorting, paging and the autocomplete of association fields work as before.</b> A field that the person may not see is not searched for them.</li>
+            <li><b>Nobody waits for an index.</b> Until a list has one, EasyAdmin's own search answers. You can switch it on in an admin that has been in use for years, and fill the large tables in the background.</li>
+            <li><b>A row that was just saved is found at once</b>, and no worker is needed for it.</li>
+          </ul>
+        </div>
+        <p class="fz-note">New in 1.2.7. For EasyAdmin 4.29.18 or 5.10.4 and later, with Doctrine ORM. An index takes disk space, several times that of the table it searches. <a href="${DOCS}/easyadmin.md" target="_blank" rel="noopener noreferrer">EasyAdmin<span class="sr-only"> (new tab)</span></a></p>
+      </section>
+
+      <section class="fz-sec fz-wrap" aria-labelledby="fz-link-h">
+        <span class="fz-n" aria-hidden="true">05</span>
         <div class="fz-main">
           <h2 id="fz-link-h">Record linkage: is this person already in the register?</h2>
           <p>Search finds a row. Linkage decides whether two rows describe the same person or company. It copes with nicknames and married names, typos, a swapped day and month, a missing field, a company renamed or re-formed. It scores a pair of rows field by field, with a Fellegi-Sunter model, in bits, so every answer explains itself.</p>
@@ -110,7 +132,7 @@ const DESC = 'Typo-tolerant, accent-insensitive, ranked full-text search with fi
       </section>
 
       <section class="fz-sec fz-wrap" aria-labelledby="fz-set-h">
-        <span class="fz-n" aria-hidden="true">05</span>
+        <span class="fz-n" aria-hidden="true">06</span>
         <div class="fz-main">
           <h2 id="fz-set-h">Install and first search</h2>
           <pre class="fz-code"><code>composer require fuzzphony/fuzzphony</code></pre>
@@ -126,7 +148,7 @@ bin/console fuzzphony:search products 'wireles mouse' -w "price&lt;=20000"</code
       </section>
 
       <section class="fz-sec fz-wrap" aria-labelledby="fz-demo-h">
-        <span class="fz-n" aria-hidden="true">06</span>
+        <span class="fz-n" aria-hidden="true">07</span>
         <div class="fz-main">
           <h2 id="fz-demo-h">Run the demo on your machine</h2>
           <p>The repository has a complete demo application: a product catalogue of 500,000 rows (1,000,000 with the large profile) in PostgreSQL, with search, relevance, language and tuning pages. Every search shows the SQL and the query plan it ran.</p>
@@ -140,12 +162,12 @@ cd fuzzphony/demo
       </section>
 
       <section class="fz-sec fz-wrap" aria-labelledby="fz-err-h">
-        <span class="fz-n" aria-hidden="true">07</span>
+        <span class="fz-n" aria-hidden="true">08</span>
         <div class="fz-main">
           <h2 id="fz-err-h">What it does not do</h2>
           <ul class="fz-list">
             <li>Typo tolerance is trigram-based: it compares letters, not meaning, so it cannot tell a typo from a look-alike word. <em>cable</em> also finds <em>table</em>.</li>
-            <li>It matches whole words and the beginnings of words, not any fragment from the middle: it does not replace <code>LIKE '%…%'</code> where a part-number fragment must be found.</li>
+            <li>It matches whole words and the beginnings of words, not any fragment from the middle: it does not replace <code>LIKE '%…%'</code> where a part-number fragment must be found. (The EasyAdmin integration does find any part of a word.)</li>
             <li>PostgreSQL only. Not for analytics-style aggregations, and not for semantic or vector search.</li>
             <li>Measured up to a million documents per index. Beyond a few million, measure first.</li>
             <li>Record linkage and the CJK analyzer are experimental and say so: they carry no backward-compatibility promise yet.</li>
@@ -155,7 +177,7 @@ cd fuzzphony/demo
       </section>
 
       <section class="fz-sec fz-wrap" aria-labelledby="fz-how-h">
-        <span class="fz-n" aria-hidden="true">08</span>
+        <span class="fz-n" aria-hidden="true">09</span>
         <div class="fz-main">
           <h2 id="fz-how-h">How it is tested</h2>
           <p>Fuzzphony is built in an agentic workflow, with AI agents doing the work under human review, and it is tested harder than that sounds like it should need. The test suites are extensive; mutation testing checks that the tests would notice a change, PHPStan runs at its strictest level, Deptrac enforces the architecture rules, and independent reviews hunt for what the tests miss: tenant isolation, hidden fields, escaping.</p>
@@ -197,6 +219,7 @@ cd fuzzphony/demo
     .fz-one { background: var(--ink); color: var(--paper); border: 0; padding: .8rem 1.1rem; } .fz-one::before { content: '$ '; opacity: .65; user-select: none; }
     pre.fz-code { margin: 1rem 0; padding: .9rem 1rem; } pre.fz-code code { white-space: pre-wrap; overflow-wrap: anywhere; }
     .fz-btn { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.25rem; background: transparent; color: var(--ink) !important; border: 2px solid var(--ink); text-decoration: none !important; font: 600 .8125rem/1 var(--font); letter-spacing: .12em; text-transform: uppercase; }
+    .fz-nb { white-space: nowrap; }
     .fz-btn:hover { background: var(--ink) !important; color: var(--paper) !important; }
     .fz-sec { position: relative; display: grid; grid-template-columns: 3rem minmax(0, 38rem) minmax(0, 17rem); column-gap: 2.5rem; padding-top: 4rem; padding-bottom: 4rem; border-top: 1px solid var(--rule); }
     .fz-n { padding-top: .6rem; font: 400 .8125rem/1 var(--mono); color: var(--ink-2); }

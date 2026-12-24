@@ -203,3 +203,42 @@ export const CATALOGUE_JA: readonly string[] = [
 
 /** English and Hungarian together, for the tests of the word matcher. */
 export const CATALOGUE: readonly string[] = [...CATALOGUE_EN, ...CATALOGUE_HU];
+
+/** An invented customer of the EasyAdmin example. */
+export interface Customer { ref: string; name: string; city: string }
+export const CUSTOMERS: readonly Customer[] = [
+  { ref: 'C-10482', name: 'Walter Hughes', city: 'Bristol' },
+  { ref: 'C-10517', name: 'Lucía Romero', city: 'Sevilla' },
+  { ref: 'C-10533', name: 'Anna Wagner', city: 'Graz' },
+  { ref: 'C-10561', name: 'Hugo Martin', city: 'Lyon' },
+  { ref: 'C-10604', name: 'Eszter Kovács', city: 'Győr' },
+  { ref: 'C-10658', name: 'Marta Nowak', city: 'Kraków' },
+];
+
+/** How a list was answered: everything (no search), rows that contain the text, rows with its closest spelling (`read` is that word), or nothing. */
+export interface AdminResult { how: 'all' | 'contains' | 'typo' | 'none'; read: string; rows: Customer[] }
+
+/**
+ * What the search box of an EasyAdmin list answers, as docs/easyadmin.md of Fuzzphony describes it. EasyAdmin alone: the rows that contain the text as it
+ * was typed (upper and lower case aside). With Fuzzphony: accents aside as well; and only when no row contains the text, the rows with its closest
+ * spelling in a name or a city. A word of up to three letters or with a digit is not corrected.
+ */
+export const adminSearch = (query: string, fuzzphony: boolean, list: readonly Customer[] = CUSTOMERS): AdminResult => {
+  const q = query.trim();
+  if (!q) return { how: 'all', read: '', rows: [...list] };
+  const plain = (s: string): string => (fuzzphony ? base(s.toLowerCase()) : s.toLowerCase());
+  const rows = list.filter((c) => [c.ref, c.name, c.city].some((v) => plain(v).includes(plain(q))));
+  if (rows.length) return { how: 'contains', read: q, rows };
+  const none: AdminResult = { how: 'none', read: '', rows: [] };
+  if (!fuzzphony || q.length < 4 || /[\d\s]/.test(q)) return none;
+  const near = list.flatMap((c) => `${c.name} ${c.city}`.split(' ').map((word) => ({ c, word, off: slips(editScript(q, word)) }))).filter((n) => n.off <= allowed(q));
+  const best = near.sort((a, b) => a.off - b.off)[0];
+  return best ? { how: 'typo', read: best.word, rows: near.filter((n) => n.word === best.word).map((n) => n.c) } : none;
+};
+
+/** A cell of the list in parts, the first place where the text stands marked (accents aside). */
+export const markText = (cell: string, text: string): { text: string; hit: boolean }[] => {
+  const at = text ? base(cell.toLowerCase()).indexOf(base(text.toLowerCase())) : -1;
+  if (at < 0) return [{ text: cell, hit: false }];
+  return [{ text: cell.slice(0, at), hit: false }, { text: cell.slice(at, at + text.length), hit: true }, { text: cell.slice(at + text.length), hit: false }].filter((p) => p.text);
+};

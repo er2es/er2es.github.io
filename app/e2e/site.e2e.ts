@@ -439,6 +439,38 @@ test.describe('interaction layer', () => {
     await expect(pipe.locator('.job[aria-current]')).toHaveCount(1);
   });
 
+  test('the page of a job is a log in a terminal with the facts of the job beside it, and "Retry" plays the run again', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await ready(page, '/hu/');
+    await page.getByRole('button', { name: 'pipeline', exact: true }).click();
+    const pipe = page.locator('app-pipeline');
+    const job = pipe.getByRole('region', { name: 'Job log' });
+    // the latest role: still running, so there is no last line yet, only the cursor
+    await expect(pipe.locator('.phead')).toContainText('Szabó József indította 2008-ban');
+    await expect(job.locator('.badge')).toHaveText('fut');
+    await expect(job.locator('.caret')).toBeAttached();
+    await expect(job.locator('.end')).toHaveCount(0);
+    // a finished, part-time one: its branch, its result, its facts
+    await pipe.locator('.job.side').first().click();
+    await expect(job.locator('.badge')).toHaveText('lefutott');
+    await expect(job.locator('.term')).toContainText('$ git switch --create part-time');
+    await expect(job.locator('.end')).toHaveText('Job succeeded');
+    await expect(job.locator('.facts div').first()).toHaveText('Időtartam2014–2015');
+    // what a screen reader gets of the log is the text of the role, not the runner's lines
+    expect(await job.locator('.term').evaluate((t) => [...t.querySelectorAll('.ln')].filter((l) => !l.closest('[aria-hidden]')).every((l) => l.tagName === 'LI'))).toBe(true);
+    // the run has ended; Retry begins it again
+    const running = () => pipe.locator('.wires path').first().evaluate((e) => e.getAnimations().filter((a) => a instanceof CSSAnimation).length); // (not the fade of a hover)
+    await expect.poll(running, { timeout: 10_000 }).toBe(0);
+    await pipe.getByRole('button', { name: 'Újrafuttatás' }).click();
+    expect(await running()).toBe(1);
+  });
+
+  test('every control has the font of the site, not the one the browser gives to buttons', async ({ page }) => {
+    await ready(page, '/');
+    const odd = await page.evaluate(() => [...document.querySelectorAll('button, input')].filter((e) => !/Source Sans|mono/i.test(getComputedStyle(e).fontFamily)).map((e) => e.className));
+    expect(odd).toEqual([]);
+  });
+
   test('the header selection follows the current section', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await ready(page, '/');
@@ -1861,7 +1893,7 @@ test.describe('the Fuzzphony page', () => {
   });
 
   test('the linkage chapter shows pairs in English and in Hungarian', async ({ page }) => {
-    await page.goto('/fuzzphony/');
+    await ready(page, '/fuzzphony/'); // the buttons work once the page has hydrated
     const ch = page.locator('#fz-link-h').locator('xpath=ancestor::section');
     await expect(ch.locator('.fz-stamp')).toHaveText('match');
     await ch.getByRole('button', { name: 'Magyar' }).click();
@@ -1912,6 +1944,26 @@ test('an article that the Symfony weekly linked carries a mark with a link to th
     await expect(m).toContainText(`A Week of Symfony #${n}`);
   }
   await expect(page.locator('.feat[href*="1031"]').locator('xpath=preceding-sibling::a[1]')).toHaveAttribute('href', /i-couldnt-touch-the-database/);
+});
+
+test('the EasyAdmin list of the Fuzzphony page shows what the integration changes', async ({ page }) => {
+  await ready(page, '/fuzzphony/');
+  const admin = page.locator('app-fz-admin');
+  await admin.scrollIntoViewIfNeeded();
+  const rows = admin.locator('tbody tr');
+  await expect(rows).toHaveText([/Walter Hughes/]); // "huges", corrected
+  await expect(admin.locator('mark')).toHaveText('Hughes');
+  await admin.getByRole('button', { name: 'easyadmin: false' }).click();
+  await expect(rows).toHaveText(['No results found.']);
+  await expect(admin.getByRole('status')).toContainText('as it was typed');
+  await admin.getByRole('button', { name: 'gner' }).click(); // what EasyAdmin finds…
+  await expect(rows).toHaveText([/Anna Wagner/]);
+  await admin.getByRole('button', { name: 'easyadmin: true' }).click(); // …is still found
+  await expect(rows).toHaveText([/Anna Wagner/]);
+  await admin.getByRole('button', { name: 'C-10428' }).click();
+  await expect(admin.getByRole('status')).toContainText('A code is not corrected');
+  await admin.getByRole('searchbox', { name: 'Search the customers' }).fill('');
+  await expect(rows).toHaveCount(6);
 });
 
 test('the Fuzzphony project card links the PHP Magazine article, in a new tab', async ({ page }) => {

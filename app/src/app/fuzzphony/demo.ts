@@ -48,7 +48,7 @@ interface Row { name: string; score: number; width: number; parts: { text: strin
     <p class="fz-count" role="status" aria-live="polite">{{ announced() }}</p>
     <ol class="fz-hits" [attr.lang]="L[lang()].tag">
       @for (h of shown(); track h.name) {
-        <li [style.--w]="h.width"><span class="fz-sc">{{ h.score.toFixed(2) }}</span><span>@for (s of h.parts; track $index) { @if (s.hit) { <mark>{{ s.text }}</mark> } @else { {{ s.text }} } }</span></li>
+        <li [style.--w]="h.width"><span class="fz-sc">{{ h.score.toFixed(2) }}</span><span>@for (s of h.parts; track $index) { @if (s.hit) { <mark>{{ s.text }}</mark> } @else { <ng-container>{{ s.text }}</ng-container> } }</span></li>
       }
     </ol>
     @if (more() > 0) { <p class="fz-more">and {{ more() }} more</p> }

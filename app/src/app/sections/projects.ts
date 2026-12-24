@@ -69,7 +69,7 @@ import { weeklyIssue } from '../content/research';
   styles: [`
     .weekly { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; margin: 0.75rem 0 0; font-size: 0.875rem; color: var(--fg-2); }
     .weekly svg { flex: none; color: var(--accent); }
-    .weekly a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--ring-accent); text-underline-offset: 0.25em; }
+    .weekly a { display: inline-block; min-width: 24px; padding-block: 2px; color: var(--fg); text-decoration: underline; text-decoration-color: var(--ring-accent); text-underline-offset: 0.25em; }
     @media (hover: hover) { .weekly a:hover { color: var(--accent); text-decoration-color: currentColor; } }
     .acts { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
     .cards { display: grid; gap: 1rem; margin-top: 1.5rem; }

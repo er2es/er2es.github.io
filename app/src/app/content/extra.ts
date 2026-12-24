@@ -54,10 +54,13 @@ export interface ExtraText {
   passed: string;
   running: string;
   jobLog: string;
-  /** The last line of a job's log, and the summary above the stages ({stages}, {jobs}). */
-  jobDone: string;
-  jobRunning: string;
+  /** What the period of a job is called beside its log. */
+  jobTime: string;
+  /** The header of the pipeline: its title (a commit's), who started it ({year}), how much it is ({stages}, {jobs}), and the button that plays it again. */
+  pipeTitle: string;
+  pipeBy: string;
   pipeSummary: string;
+  pipeRetry: string;
   /** The job that waits after the last stage: its stage's name, its title and how it is started (a hand starts it). */
   nextStage: string;
   nextTitle: string;
@@ -112,9 +115,11 @@ export const EXTRA: Record<Locale, ExtraText> = {
     passed: 'passed',
     running: 'running',
     jobLog: 'Job log',
-    jobDone: 'Job succeeded',
-    jobRunning: 'Job still running',
-    pipeSummary: '{stages} stages · {jobs} jobs',
+    jobTime: 'Duration',
+    pipeTitle: 'feat: from IT support to lead developer',
+    pipeBy: 'triggered by József Szabó in {year}',
+    pipeSummary: '{jobs} jobs in {stages} stages',
+    pipeRetry: 'Retry',
     nextStage: 'waiting',
     nextTitle: 'Next: your team',
     nextHow: 'manual trigger',
@@ -165,9 +170,11 @@ export const EXTRA: Record<Locale, ExtraText> = {
     passed: 'lefutott',
     running: 'fut',
     jobLog: 'Job log',
-    jobDone: 'Sikeresen lefutott',
-    jobRunning: 'Még fut…',
-    pipeSummary: '{stages} stage · {jobs} job',
+    jobTime: 'Időtartam',
+    pipeTitle: 'feat: az IT-supporttól a vezető fejlesztésig',
+    pipeBy: 'Szabó József indította {year}-ban',
+    pipeSummary: '{jobs} job, {stages} stage',
+    pipeRetry: 'Újrafuttatás',
     nextStage: 'rád vár',
     nextTitle: 'Következő: a csapatod',
     nextHow: 'manuális indítás',

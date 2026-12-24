@@ -1,4 +1,5 @@
 *, *::before, *::after { box-sizing: border-box; }
+button, input { font: inherit; } /* the browser gives them its own */
 
 html {
   -webkit-tap-highlight-color: transparent; /* the site's own press (a tint and a small give) is the only feedback, not the system's grey flash */
